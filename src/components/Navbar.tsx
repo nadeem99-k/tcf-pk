@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useTheme } from './ThemeProvider'
 import { useState, useEffect } from 'react'
-import { Menu, X, Moon, Sun, ChevronDown } from 'lucide-react'
+import { Menu, X, Moon, Sun, ChevronDown, ChevronUp } from 'lucide-react'
 
 const navigation = [
   { name: 'Home', href: '/' },
@@ -40,6 +40,26 @@ export default function Navbar() {
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  // Close mobile menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const nav = document.getElementById('mobile-menu')
+      if (nav && !nav.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false)
+        setOpenDropdown(null)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false)
+    setOpenDropdown(null)
   }, [])
 
   const handleDropdown = (name: string) => {
@@ -130,11 +150,12 @@ export default function Navbar() {
               className={`p-2 rounded-full transition-colors duration-300 ${
                 isScrolled ? 'hover:bg-gray-200 dark:hover:bg-gray-700' : 'hover:bg-white/20'
               }`}
+              aria-label="Toggle theme"
             >
               {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-gray-300" />
+                <Sun className="w-5 h-5 text-yellow-400" />
               ) : (
-                <Moon className="w-5 h-5 text-gray-600" />
+                <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               )}
             </button>
             <Link
@@ -158,11 +179,12 @@ export default function Navbar() {
               className={`p-2 rounded-full transition-colors duration-300 ${
                 isScrolled ? 'hover:bg-gray-200 dark:hover:bg-gray-700' : 'hover:bg-white/20'
               }`}
+              aria-label="Toggle theme"
             >
               {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-gray-300" />
+                <Sun className="w-5 h-5 text-yellow-400" />
               ) : (
-                <Moon className="w-5 h-5 text-gray-600" />
+                <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" />
               )}
             </button>
             <button
@@ -182,62 +204,121 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile menu overlay */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-white dark:bg-gray-900 shadow-lg">
-          <div className="px-2 pt-2 pb-3 space-y-1">
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Mobile menu panel */}
+      <div
+        id="mobile-menu"
+        className={`fixed top-0 right-0 w-[80%] max-w-sm h-full bg-white dark:bg-gray-900 
+                   shadow-xl transform transition-transform duration-300 ease-in-out z-50 
+                   lg:hidden overflow-y-auto ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+      >
+        <div className="p-4">
+          {/* Close button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="absolute top-4 right-4 p-2 text-gray-500 hover:text-gray-700 
+                     dark:text-gray-400 dark:hover:text-gray-200"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {/* Mobile navigation items */}
+          <div className="mt-8 space-y-3">
             {navigation.map((item) => (
-              <div key={item.name}>
+              <div key={item.name} className="relative">
                 {item.children ? (
-                  <>
+                  <div>
                     <button
                       onClick={() => handleDropdown(item.name)}
-                      className="w-full flex items-center justify-between px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
+                      className="w-full flex items-center justify-between px-4 py-2 text-base 
+                               font-medium text-gray-700 dark:text-gray-200 rounded-lg
+                               hover:bg-gray-100 dark:hover:bg-gray-800"
                     >
-                      {item.name}
-                      <ChevronDown className="w-4 h-4" />
+                      <span>{item.name}</span>
+                      {openDropdown === item.name ? (
+                        <ChevronUp className="w-5 h-5" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5" />
+                      )}
                     </button>
                     {openDropdown === item.name && (
-                      <div className="pl-4">
+                      <div className="mt-2 ml-4 space-y-2">
                         {item.children.map((child) => (
                           <Link
                             key={child.name}
                             href={child.href}
-                            className="block px-3 py-2 text-base font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 
+                                     rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
                           >
                             {child.name}
                           </Link>
                         ))}
                       </div>
                     )}
-                  </>
+                  </div>
                 ) : (
                   <Link
                     href={item.href}
-                    className="block px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block px-4 py-2 text-base font-medium text-gray-700 
+                             dark:text-gray-200 rounded-lg hover:bg-gray-100 
+                             dark:hover:bg-gray-800"
                   >
                     {item.name}
                   </Link>
                 )}
               </div>
             ))}
-            <div className="pt-4 space-y-2">
-              <Link
-                href="/donate"
-                className="block w-full text-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-full font-semibold transition-colors"
-              >
-                Donate Now
-              </Link>
-              <Link
-                href="/apply"
-                className="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full font-semibold transition-colors"
-              >
-                Apply Now
-              </Link>
-            </div>
+          </div>
+
+          {/* Mobile CTA buttons */}
+          <div className="mt-6 space-y-3 p-4">
+            <Link
+              href="/donate"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block w-full text-center bg-green-600 hover:bg-green-700 
+                       text-white px-4 py-3 rounded-lg font-semibold 
+                       transition-colors"
+            >
+              Donate Now
+            </Link>
+            <Link
+              href="/apply"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block w-full text-center bg-blue-600 hover:bg-blue-700 
+                       text-white px-4 py-3 rounded-lg font-semibold 
+                       transition-colors"
+            >
+              Apply Now
+            </Link>
+          </div>
+
+          {/* Theme toggle in mobile menu */}
+          <div className="mt-6 px-4">
+            <button
+              onClick={toggleTheme}
+              className="w-full flex items-center justify-center px-4 py-2 
+                       text-gray-700 dark:text-gray-200 rounded-lg 
+                       hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-5 h-5 mr-2" />
+              ) : (
+                <Moon className="w-5 h-5 mr-2" />
+              )}
+              {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            </button>
           </div>
         </div>
-      )}
+      </div>
     </nav>
   )
 } 

@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen dark:bg-gray-900">
       {/* Hero Section */}
       <div className="relative h-[600px]">
         {/* Background Image */}
@@ -40,21 +40,21 @@ export default function Home() {
       </div>
 
       {/* Mission & Vision Section */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-16 px-4 bg-white dark:bg-gray-900">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-8 text-gray-800">
+          <h2 className="text-3xl md:text-4xl font-bold mb-8 text-gray-800 dark:text-white">
             Our Mission & Vision
           </h2>
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <h3 className="text-xl font-bold mb-4 text-blue-600">Our Mission</h3>
-              <p className="text-gray-700">
+            <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+              <h3 className="text-xl font-bold mb-4 text-blue-600 dark:text-blue-400">Our Mission</h3>
+              <p className="text-gray-700 dark:text-gray-300">
                 To provide quality education to the children of Razidero and surrounding areas, fostering academic excellence and character development in a nurturing environment.
               </p>
             </div>
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <h3 className="text-xl font-bold mb-4 text-blue-600">Our Vision</h3>
-              <p className="text-gray-700">
+            <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+              <h3 className="text-xl font-bold mb-4 text-blue-600 dark:text-blue-400">Our Vision</h3>
+              <p className="text-gray-700 dark:text-gray-300">
                 To become a leading educational institution in rural Sindh that transforms the local community through education, creating future leaders who drive positive change.
               </p>
             </div>
@@ -66,9 +66,9 @@ export default function Home() {
       </section>
 
       {/* Why Choose TCF Section */}
-      <section className="py-16 px-4 bg-gray-50">
+      <section className="py-16 px-4 bg-gray-50 dark:bg-gray-800">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">
             Why Choose TCF?
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
@@ -104,10 +104,10 @@ export default function Home() {
                 icon: "🌟"
               }
             ].map((feature, index) => (
-              <div key={index} className="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+              <div key={index} className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
                 <div className="text-4xl mb-4">{feature.icon}</div>
-                <h3 className="text-xl font-bold mb-2 text-blue-600">{feature.title}</h3>
-                <p className="text-gray-600">{feature.description}</p>
+                <h3 className="text-xl font-bold mb-2 text-blue-600 dark:text-blue-400">{feature.title}</h3>
+                <p className="text-gray-600 dark:text-gray-400">{feature.description}</p>
               </div>
             ))}
           </div>
@@ -115,14 +115,14 @@ export default function Home() {
       </section>
 
       {/* Announcements Section */}
-      <section className="py-12 px-4 bg-blue-50">
+      <section className="py-12 px-4 bg-blue-50 dark:bg-gray-800">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-8 text-blue-800">Latest Announcements</h2>
-          <div className="bg-white p-6 rounded-lg shadow-sm">
-            <div className="text-lg font-semibold text-blue-600 mb-2">🎉 Admissions Open for 2025!</div>
-            <p className="text-gray-600 mb-6">Early admissions starting for TCF Deutsche Campus Razidero. Limited seats available.</p>
-            <div className="text-lg font-semibold text-blue-600 mb-2">🏆 Annual Science Fair</div>
-            <p className="text-gray-600">Join us at TCF Deutsche Campus Razidero for an exciting showcase of student projects.</p>
+          <h2 className="text-3xl font-bold mb-8 text-blue-800 dark:text-blue-400">Latest Announcements</h2>
+          <div className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-sm">
+            <div className="text-lg font-semibold text-blue-600 dark:text-blue-400 mb-2">🎉 Admissions Open for 2025!</div>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">Early admissions starting for TCF Deutsche Campus Razidero. Limited seats available.</p>
+            <div className="text-lg font-semibold text-blue-600 dark:text-blue-400 mb-2">🏆 Annual Science Fair</div>
+            <p className="text-gray-600 dark:text-gray-400">Join us at TCF Deutsche Campus Razidero for an exciting showcase of student projects.</p>
           </div>
         </div>
       </section>

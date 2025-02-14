@@ -68,7 +68,7 @@ export default function Admissions() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen dark:bg-gray-900">
       {/* Hero Section */}
       <div className="relative h-[400px]">
         <Image
@@ -89,18 +89,18 @@ export default function Admissions() {
       </div>
 
       {/* How to Apply Section */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-16 px-4 bg-white dark:bg-gray-900">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
+          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800 dark:text-white">
             How to Apply?
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {admissionSteps.map((step, index) => (
-              <div key={index} className="bg-gray-50 p-6 rounded-lg text-center">
+              <div key={index} className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg text-center">
                 <div className="text-4xl mb-4">{step.icon}</div>
-                <h3 className="text-xl font-bold mb-2 text-blue-600">{step.title}</h3>
-                <p className="text-gray-600 mb-4">{step.description}</p>
-                <p className="text-sm text-gray-500">{step.details}</p>
+                <h3 className="text-xl font-bold mb-2 text-blue-600 dark:text-blue-400">{step.title}</h3>
+                <p className="text-gray-600 dark:text-gray-300">{step.description}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{step.details}</p>
               </div>
             ))}
           </div>
@@ -126,13 +126,13 @@ export default function Admissions() {
       </section>
 
       {/* Fee Structure */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-16 px-4 bg-white dark:bg-gray-900">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
+          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800 dark:text-white">
             Fee Structure
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full bg-white rounded-lg shadow-sm">
+            <table className="w-full bg-white dark:bg-gray-800 rounded-lg shadow-sm">
               <thead className="bg-blue-600 text-white">
                 <tr>
                   <th className="px-6 py-4">Grade Level</th>
@@ -141,10 +141,10 @@ export default function Admissions() {
                   <th className="px-6 py-4">Admission Fee</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                 {feeStructure.map((fee, index) => (
-                  <tr key={index} className="border-b">
-                    <td className="px-6 py-4 font-semibold">{fee.grade}</td>
+                  <tr key={index} className="text-gray-700 dark:text-gray-300">
+                    <td className="px-6 py-4">{fee.grade}</td>
                     <td className="px-6 py-4">Rs. {fee.monthlyFee}</td>
                     <td className="px-6 py-4">Rs. {fee.annualFee}</td>
                     <td className="px-6 py-4">Rs. {fee.admissionFee}</td>
