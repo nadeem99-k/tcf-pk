@@ -1,0 +1,166 @@
+import Image from "next/image";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <div className="relative h-[600px]">
+        {/* Background Image */}
+        <Image
+          src="/school-background.jpg"  // Updated to use the TCF school image
+          alt="TCF School Building"
+          fill
+          className="object-cover brightness-50"
+          priority
+        />
+        
+        {/* Hero Content */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-4">
+          <h1 className="text-4xl md:text-6xl font-bold text-center mb-4">
+            Welcome to TCF Deutsche Campus Razidero
+          </h1>
+          <p className="text-xl md:text-2xl text-center mb-8 max-w-2xl">
+            Empowering rural communities through quality education and character building
+          </p>
+          <div className="flex gap-4">
+            <a
+              href="/apply"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-semibold transition-colors"
+            >
+              Apply Now
+            </a>
+            <a
+              href="/about"
+              className="bg-white hover:bg-gray-100 text-blue-600 px-8 py-3 rounded-full font-semibold transition-colors"
+            >
+              Learn More
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Mission & Vision Section */}
+      <section className="py-16 px-4 bg-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-8 text-gray-800">
+            Our Mission & Vision
+          </h2>
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="bg-gray-50 p-6 rounded-lg">
+              <h3 className="text-xl font-bold mb-4 text-blue-600">Our Mission</h3>
+              <p className="text-gray-700">
+                To provide quality education to the children of Razidero and surrounding areas, fostering academic excellence and character development in a nurturing environment.
+              </p>
+            </div>
+            <div className="bg-gray-50 p-6 rounded-lg">
+              <h3 className="text-xl font-bold mb-4 text-blue-600">Our Vision</h3>
+              <p className="text-gray-700">
+                To become a leading educational institution in rural Sindh that transforms the local community through education, creating future leaders who drive positive change.
+              </p>
+            </div>
+          </div>
+          <p className="text-xl text-gray-600 mt-8 font-semibold">
+            &ldquo;Education is not just learning of facts, but training of the mind to think&rdquo;
+          </p>
+        </div>
+      </section>
+
+      {/* Why Choose TCF Section */}
+      <section className="py-16 px-4 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-800">
+            Why Choose TCF?
+          </h2>
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                title: "Quality Education",
+                description: "Modern curriculum with focus on conceptual learning and practical skills",
+                icon: "🎓"
+              },
+              {
+                title: "Affordable Fees",
+                description: "Quality education accessible to all through reasonable fee structure",
+                icon: "💰"
+              },
+              {
+                title: "Experienced Teachers",
+                description: "Dedicated faculty with years of teaching excellence",
+                icon: "👩‍🏫"
+              },
+              {
+                title: "Smart Classes",
+                description: "Digital learning environment with modern teaching tools",
+                icon: "💻"
+              },
+              {
+                title: "Sports Facilities",
+                description: "Comprehensive sports and extracurricular activities",
+                icon: "⚽"
+              },
+              {
+                title: "Character Building",
+                description: "Focus on moral values and personality development",
+                icon: "🌟"
+              }
+            ].map((feature, index) => (
+              <div key={index} className="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                <div className="text-4xl mb-4">{feature.icon}</div>
+                <h3 className="text-xl font-bold mb-2 text-blue-600">{feature.title}</h3>
+                <p className="text-gray-600">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Announcements Section */}
+      <section className="py-12 px-4 bg-blue-50">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold mb-8 text-blue-800">Latest Announcements</h2>
+          <div className="bg-white p-6 rounded-lg shadow-sm">
+            <div className="text-lg font-semibold text-blue-600 mb-2">🎉 Admissions Open for 2025!</div>
+            <p className="text-gray-600 mb-6">Early admissions starting for TCF Deutsche Campus Razidero. Limited seats available.</p>
+            <div className="text-lg font-semibold text-blue-600 mb-2">🏆 Annual Science Fair</div>
+            <p className="text-gray-600">Join us at TCF Deutsche Campus Razidero for an exciting showcase of student projects.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-16 px-4 bg-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-gray-800">What Parents Say</h2>
+          <div className="bg-gray-50 p-8 rounded-lg">
+            <p className="text-xl text-gray-600 mb-6">
+              &ldquo;TCF has transformed my child&apos;s approach to learning. The teachers are dedicated and the environment is nurturing.&rdquo;
+            </p>
+            <div className="font-semibold text-blue-600">- Parent of Class 5 Student</div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 px-4 bg-blue-600 text-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Join TCF?</h2>
+          <p className="text-xl mb-8">Take the first step towards quality education for your child</p>
+          <div className="flex flex-wrap gap-4 justify-center">
+            <a
+              href="/apply"
+              className="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors"
+            >
+              Apply for Admission
+            </a>
+            <a
+              href="/donate"
+              className="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-blue-600 transition-colors"
+            >
+              Support Our Cause
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
