@@ -36,24 +36,11 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
+  // Handle scroll
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  // Close mobile menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const nav = document.getElementById('mobile-menu')
-      if (nav && !nav.contains(event.target as Node)) {
-        setIsMobileMenuOpen(false)
-        setOpenDropdown(null)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
   // Close mobile menu on route change
@@ -62,8 +49,24 @@ export default function Navbar() {
     setOpenDropdown(null)
   }, [])
 
+  // Handle click outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isMobileMenuOpen && !(event.target as Element).closest('.mobile-menu')) {
+        setIsMobileMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [isMobileMenuOpen])
+
   const handleDropdown = (name: string) => {
-    setOpenDropdown(openDropdown === name ? null : name)
+    if (openDropdown === name) {
+      setOpenDropdown(null)
+    } else {
+      setOpenDropdown(name)
+    }
   }
 
   return (
@@ -73,7 +76,7 @@ export default function Navbar() {
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo Section - Updated with TCF official logo */}
+          {/* Logo Section */}
           <Link href="/" className="flex items-center space-x-3 group shrink-0">
             <div className="relative w-32 h-12">
               <Image
@@ -84,60 +87,68 @@ export default function Navbar() {
                 priority
               />
             </div>
-            <div className="flex flex-col lg:hidden">
-              <span className={`font-bold text-lg transition-colors duration-300 ${
-                isScrolled ? 'text-green-600 dark:text-green-400' : 'text-white'
-              }`}>
-                Deutsche Campus
-              </span>
-              <span className={`text-xs transition-colors duration-300 ${
-                isScrolled ? 'text-gray-600 dark:text-gray-300' : 'text-white/90'
-              }`}>
-                Razidero
-              </span>
-            </div>
           </Link>
+
+          {/* Mobile menu button */}
+          <div className="flex items-center lg:hidden">
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className={`p-2 rounded-md transition-colors ${
+                isScrolled ? 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800' 
+                          : 'text-white hover:bg-white/20'
+              }`}
+            >
+              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex lg:items-center lg:space-x-8">
             {navigation.map((item) => (
-              <div key={item.name} className="relative group">
+              <div key={item.name} className="relative">
                 {item.children ? (
-                  <button
-                    onClick={() => handleDropdown(item.name)}
-                    className={`flex items-center space-x-1 px-3 py-2 text-sm font-medium transition-colors duration-300 ${
-                      isScrolled ? 'text-gray-600 hover:text-green-600 dark:text-gray-300 dark:hover:text-green-400' 
-                                : 'text-white hover:text-green-400'
-                    }`}
-                  >
-                    {item.name}
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
+                  <div>
+                    <button
+                      onClick={() => handleDropdown(item.name)}
+                      className={`flex items-center space-x-1 px-3 py-2 text-sm font-medium transition-colors ${
+                        isScrolled ? 'text-gray-600 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400' 
+                                 : 'text-white hover:text-blue-400'
+                      }`}
+                    >
+                      {item.name}
+                      {openDropdown === item.name ? (
+                        <ChevronUp className="ml-1 h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="ml-1 h-4 w-4" />
+                      )}
+                    </button>
+                    {openDropdown === item.name && (
+                      <div className="absolute left-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5">
+                        <div className="py-1">
+                          {item.children.map((child) => (
+                            <Link
+                              key={child.name}
+                              href={child.href}
+                              className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                              onClick={() => setOpenDropdown(null)}
+                            >
+                              {child.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <Link
                     href={item.href}
-                    className={`px-3 py-2 text-sm font-medium transition-colors duration-300 ${
-                      isScrolled ? 'text-gray-600 hover:text-green-600 dark:text-gray-300 dark:hover:text-green-400' 
-                                : 'text-white hover:text-green-400'
+                    className={`px-3 py-2 text-sm font-medium transition-colors ${
+                      isScrolled ? 'text-gray-600 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400' 
+                               : 'text-white hover:text-blue-400'
                     }`}
                   >
                     {item.name}
                   </Link>
-                )}
-                {item.children && openDropdown === item.name && (
-                  <div className="absolute left-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5">
-                    <div className="py-1">
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.name}
-                          href={child.href}
-                          className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        >
-                          {child.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
                 )}
               </div>
             ))}
@@ -147,10 +158,9 @@ export default function Navbar() {
           <div className="hidden lg:flex lg:items-center lg:space-x-4">
             <button
               onClick={toggleTheme}
-              className={`p-2 rounded-full transition-colors duration-300 ${
+              className={`p-2 rounded-full transition-colors ${
                 isScrolled ? 'hover:bg-gray-200 dark:hover:bg-gray-700' : 'hover:bg-white/20'
               }`}
-              aria-label="Toggle theme"
             >
               {theme === 'dark' ? (
                 <Sun className="w-5 h-5 text-yellow-400" />
@@ -171,143 +181,84 @@ export default function Navbar() {
               Apply Now
             </Link>
           </div>
-
-          {/* Mobile menu button */}
-          <div className="flex lg:hidden items-center space-x-2">
-            <button
-              onClick={toggleTheme}
-              className={`p-2 rounded-full transition-colors duration-300 ${
-                isScrolled ? 'hover:bg-gray-200 dark:hover:bg-gray-700' : 'hover:bg-white/20'
-              }`}
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-yellow-400" />
-              ) : (
-                <Moon className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-              )}
-            </button>
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`p-2 rounded-lg transition-colors duration-300 ${
-                isScrolled ? 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700' 
-                          : 'text-white hover:bg-white/20'
-              }`}
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
-          </div>
         </div>
       </div>
 
-      {/* Mobile menu overlay */}
-      {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Mobile menu panel */}
+      {/* Mobile menu */}
       <div
-        id="mobile-menu"
-        className={`fixed top-0 right-0 w-[80%] max-w-sm h-full bg-white dark:bg-gray-900 
-                   shadow-xl transform transition-transform duration-300 ease-in-out z-50 
-                   lg:hidden overflow-y-auto ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`lg:hidden mobile-menu transition-all duration-300 ease-in-out ${
+          isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
+        }`}
       >
-        <div className="p-4">
-          {/* Close button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="absolute top-4 right-4 p-2 text-gray-500 hover:text-gray-700 
-                     dark:text-gray-400 dark:hover:text-gray-200"
-          >
-            <X className="w-6 h-6" />
-          </button>
-
-          {/* Mobile navigation items */}
-          <div className="mt-8 space-y-3">
-            {navigation.map((item) => (
-              <div key={item.name} className="relative">
-                {item.children ? (
-                  <div>
-                    <button
-                      onClick={() => handleDropdown(item.name)}
-                      className="w-full flex items-center justify-between px-4 py-2 text-base 
-                               font-medium text-gray-700 dark:text-gray-200 rounded-lg
-                               hover:bg-gray-100 dark:hover:bg-gray-800"
-                    >
-                      <span>{item.name}</span>
-                      {openDropdown === item.name ? (
-                        <ChevronUp className="w-5 h-5" />
-                      ) : (
-                        <ChevronDown className="w-5 h-5" />
-                      )}
-                    </button>
-                    {openDropdown === item.name && (
-                      <div className="mt-2 ml-4 space-y-2">
-                        {item.children.map((child) => (
-                          <Link
-                            key={child.name}
-                            href={child.href}
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 
-                                     rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
-                          >
-                            {child.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <Link
-                    href={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block px-4 py-2 text-base font-medium text-gray-700 
-                             dark:text-gray-200 rounded-lg hover:bg-gray-100 
-                             dark:hover:bg-gray-800"
+        <div className="px-2 pt-2 pb-3 space-y-1 bg-white dark:bg-gray-900 shadow-lg">
+          {navigation.map((item) => (
+            <div key={item.name}>
+              {item.children ? (
+                <div>
+                  <button
+                    onClick={() => handleDropdown(item.name)}
+                    className="w-full flex items-center justify-between px-3 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
                   >
                     {item.name}
-                  </Link>
-                )}
-              </div>
-            ))}
-          </div>
+                    {openDropdown === item.name ? (
+                      <ChevronUp className="ml-2 h-5 w-5" />
+                    ) : (
+                      <ChevronDown className="ml-2 h-5 w-5" />
+                    )}
+                  </button>
+                  {openDropdown === item.name && (
+                    <div className="pl-4">
+                      {item.children.map((child) => (
+                        <Link
+                          key={child.name}
+                          href={child.href}
+                          onClick={() => {
+                            setOpenDropdown(null)
+                            setIsMobileMenuOpen(false)
+                          }}
+                          className="block px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
+                        >
+                          {child.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block px-3 py-2 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
+                >
+                  {item.name}
+                </Link>
+              )}
+            </div>
+          ))}
 
-          {/* Mobile CTA buttons */}
-          <div className="mt-6 space-y-3 p-4">
+          {/* Mobile buttons */}
+          <div className="px-3 pt-4 space-y-3">
             <Link
               href="/donate"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full text-center bg-green-600 hover:bg-green-700 
-                       text-white px-4 py-3 rounded-lg font-semibold 
-                       transition-colors"
+              className="block w-full text-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-semibold transition-colors"
             >
               Donate Now
             </Link>
             <Link
               href="/apply"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full text-center bg-blue-600 hover:bg-blue-700 
-                       text-white px-4 py-3 rounded-lg font-semibold 
-                       transition-colors"
+              className="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-semibold transition-colors"
             >
               Apply Now
             </Link>
           </div>
 
           {/* Theme toggle in mobile menu */}
-          <div className="mt-6 px-4">
+          <div className="px-3 pt-4">
             <button
               onClick={toggleTheme}
-              className="w-full flex items-center justify-center px-4 py-2 
-                       text-gray-700 dark:text-gray-200 rounded-lg 
-                       hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="w-full flex items-center justify-center px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md"
             >
               {theme === 'dark' ? (
                 <Sun className="w-5 h-5 mr-2" />
