@@ -168,7 +168,7 @@ export default function Admissions() {
           <form className="bg-white p-8 rounded-lg shadow-sm">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-gray-700 mb-2">Student Name</label>
+                <label className="block text-gray-700 mb-2">Child&apos;s Name</label>
                 <input
                   type="text"
                   className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500"
@@ -193,7 +193,7 @@ export default function Admissions() {
                 </select>
               </div>
               <div>
-                <label className="block text-gray-700 mb-2">Parent's Contact</label>
+                <label className="block text-gray-700 mb-2">Parent&apos;s Contact</label>
                 <input
                   type="tel"
                   className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500"

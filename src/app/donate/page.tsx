@@ -292,9 +292,9 @@ export default function Donate() {
             <div className="bg-gray-50 p-6 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300
                           transform hover:-translate-y-1 animate-fade-in-up animate-delay-200">
               <h3 className="text-xl font-bold mb-4 text-blue-600">Bank Transfer</h3>
-              <ol className="list-decimal list-inside space-y-3 text-gray-600">
-                <li>Log in to your bank account</li>
-                <li>Select &quot;Fund Transfer&quot;</li>
+              <ol className="list-decimal list-inside text-gray-600">
+                <li>Log in to your bank&apos;s online banking</li>
+                <li>Select &quot;International Transfer&quot;</li>
                 <li>Enter our IBAN number</li>
                 <li>Enter donation amount</li>
                 <li>Add reference: &quot;TCF Donation&quot;</li>
