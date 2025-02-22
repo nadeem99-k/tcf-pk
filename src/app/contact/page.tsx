@@ -34,9 +34,9 @@ export default function Contact() {
               <p className="text-gray-600">
                 TCF Deutsche Campus Razidero
                 <br />
-                Village Razidero, Taluka Daur
+                Village Razidero, agra
                 <br />
-                District Shaheed Benazirabad
+                District  khairpur
                 <br />
                 Sindh, Pakistan
               </p>

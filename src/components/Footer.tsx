@@ -80,7 +80,7 @@ export default function Footer() {
             <ul className="space-y-3">
               <li className="flex items-center space-x-3">
                 <MapPin size={20} className="text-blue-400 flex-shrink-0" />
-                <span className="text-sm">TCF Deutsche Campus, Razidero, District Tando Allahyar</span>
+                <span className="text-sm">TCF Deutsche Campus, Razidero, District khairpur</span>
               </li>
               <li className="flex items-center space-x-3">
                 <Phone size={20} className="text-blue-400 flex-shrink-0" />
