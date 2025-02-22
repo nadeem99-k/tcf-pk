@@ -12,22 +12,23 @@ const navigation = [
   {
     name: 'Programs',
     children: [
-      { name: 'Primary Education', href: '/programs/primary' },
-      { name: 'Secondary Education', href: '/programs/secondary' },
-      { name: 'Extra Curricular', href: '/programs/extra-curricular' },
+      { name: 'Primary School', href: '/apply#primary' },
+      { name: 'Secondary School', href: '/apply#secondary' },
+      { name: 'Extra Activities', href: '/gallery' },
     ],
   },
   {
     name: 'Admissions',
     children: [
-      { name: 'Process', href: '/admissions/process' },
-      { name: 'Requirements', href: '/admissions/requirements' },
-      { name: 'Fee Structure', href: '/admissions/fee-structure' },
+      { name: 'How to Apply', href: '/apply' },
+      { name: 'Fee Structure', href: '/apply#fee-structure' },
+      { name: 'Requirements', href: '/apply#eligibility' },
     ],
   },
   { name: 'Gallery', href: '/gallery' },
   { name: 'News', href: '/news' },
   { name: 'Contact', href: '/contact' },
+  { name: 'Donate', href: '/donate' },
 ]
 
 export default function Navbar() {
@@ -103,7 +104,7 @@ export default function Navbar() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex lg:items-center lg:space-x-8">
+          <div className="hidden lg:flex lg:items-center lg:space-x-1">
             {navigation.map((item) => (
               <div key={item.name} className="relative">
                 {item.children ? (
