@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { useTheme } from './ThemeProvider'
 import { useState, useEffect } from 'react'
 import { Menu, X, Moon, Sun, ChevronDown, ChevronUp } from 'lucide-react'
-import { useRouter } from 'next/navigation'
 
 const navigation = [
   { name: 'Home', href: '/main' },
@@ -37,7 +36,6 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
-  const router = useRouter()
 
   // Handle scroll
   useEffect(() => {
