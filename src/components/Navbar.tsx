@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { useTheme } from './ThemeProvider'
 import { useState, useEffect } from 'react'
 import { Menu, X, Moon, Sun, ChevronDown, ChevronUp } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 const navigation = [
-  { name: 'Home', href: '/' },
+  { name: 'Home', href: '/main' },
   { name: 'About', href: '/about' },
   {
     name: 'Programs',
@@ -36,6 +37,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const router = useRouter()
 
   // Handle scroll
   useEffect(() => {
@@ -70,6 +72,12 @@ export default function Navbar() {
     }
   }
 
+  const handleLogoClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    // Refresh by reloading the page and redirecting to main
+    window.location.href = '/main';
+  };
+
   return (
     <nav className={`fixed w-full z-50 transition-all duration-300 ${
       isScrolled ? 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-md' : 
@@ -78,7 +86,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo Section */}
-          <Link href="/" className="flex items-center space-x-3 group shrink-0">
+          <a href="/main" onClick={handleLogoClick} className="flex items-center space-x-3 group shrink-0">
             <div className="relative w-32 h-12">
               <Image
                 src="https://www.tcf.org.pk/wp-content/uploads/2019/09/logo.svg"
@@ -88,7 +96,7 @@ export default function Navbar() {
                 priority
               />
             </div>
-          </Link>
+          </a>
 
           {/* Mobile menu button */}
           <div className="flex items-center lg:hidden">
