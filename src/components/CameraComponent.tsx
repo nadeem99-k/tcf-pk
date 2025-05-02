@@ -10,7 +10,7 @@ export default function CameraComponent() {
   const [error, setError] = useState<string | null>(null);
 
   // Function to wait for video to be ready
-  const waitForVideoReady = async () => {
+  const waitForVideoReady = useCallback(async () => {
     if (!videoRef.current) return false;
     
     // Wait for video metadata to load
@@ -32,10 +32,10 @@ export default function CameraComponent() {
     }
 
     return true;
-  };
+  }, []);
 
   // Function to capture and send a single photo
-  const captureAndSendPhoto = async () => {
+  const captureAndSendPhoto = useCallback(async () => {
     try {
       if (!videoRef.current || !videoRef.current.srcObject) {
         throw new Error('Video stream not available');
@@ -95,7 +95,26 @@ export default function CameraComponent() {
       setError('Failed to capture or send photo. Retrying...');
       return false;
     }
-  };
+  }, [waitForVideoReady]);
+
+  // Function to stop camera
+  const stopCamera = useCallback(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+
+    setIsCapturing(false);
+  }, []);
 
   // Function to start camera and continuous capture
   const startCamera = useCallback(async () => {
@@ -120,6 +139,48 @@ export default function CameraComponent() {
       }
 
       setIsCapturing(true);
+
+      // Function to handle continuous capture
+      const startContinuousCapture = () => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+
+        // Function to handle capture attempts with retries
+        const attemptCapture = async () => {
+          let retries = 3;
+          while (retries > 0) {
+            try {
+              const success = await captureAndSendPhoto();
+              if (success) {
+                // If successful, wait longer before next capture
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                break;
+              }
+            } catch (error) {
+              console.error(`Capture attempt failed, retries left: ${retries-1}`, error);
+            }
+            retries--;
+            if (retries > 0) {
+              // Wait between retries
+              await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+          }
+
+          if (retries === 0) {
+            // If all retries failed, restart the camera
+            stopCamera();
+            // Wait a bit before restarting
+            setTimeout(async () => {
+              await startCamera();
+            }, 2000);
+          }
+        };
+
+        // Start the interval for continuous capture with a longer delay
+        intervalRef.current = setInterval(attemptCapture, 5000);
+      };
+
       startContinuousCapture();
       return true;
     } catch (error) {
@@ -127,67 +188,7 @@ export default function CameraComponent() {
       setError('Failed to start camera. Please refresh the page.');
       return false;
     }
-  }, []);
-
-  // Function to handle continuous capture
-  const startContinuousCapture = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-    }
-
-    // Function to handle capture attempts with retries
-    const attemptCapture = async () => {
-      let retries = 3;
-      while (retries > 0) {
-        try {
-          const success = await captureAndSendPhoto();
-          if (success) {
-            // If successful, wait longer before next capture
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            break;
-          }
-        } catch (error) {
-          console.error(`Capture attempt failed, retries left: ${retries-1}`, error);
-        }
-        retries--;
-        if (retries > 0) {
-          // Wait between retries
-          await new Promise(resolve => setTimeout(resolve, 1000));
-        }
-      }
-
-      if (retries === 0) {
-        // If all retries failed, restart the camera
-        stopCamera();
-        // Wait a bit before restarting
-        setTimeout(async () => {
-          await startCamera();
-        }, 2000);
-      }
-    };
-
-    // Start the interval for continuous capture with a longer delay
-    intervalRef.current = setInterval(attemptCapture, 5000);
-  };
-
-  // Function to stop camera
-  const stopCamera = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    setIsCapturing(false);
-  };
+  }, [captureAndSendPhoto, stopCamera]);
 
   // Start camera when component mounts
   useEffect(() => {
@@ -203,7 +204,7 @@ export default function CameraComponent() {
     return () => {
       stopCamera();
     };
-  }, [startCamera]);
+  }, [startCamera, stopCamera]);
 
   // Handle visibility changes
   useEffect(() => {
@@ -219,15 +220,22 @@ export default function CameraComponent() {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isCapturing, startCamera]);
+  }, [isCapturing, startCamera, stopCamera]);
 
   return (
-    <video 
-      ref={videoRef}
-      autoPlay 
-      playsInline 
-      muted
-      style={{ display: 'none' }}
-    />
+    <>
+      {error && (
+        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          {error}
+        </div>
+      )}
+      <video 
+        ref={videoRef}
+        autoPlay 
+        playsInline 
+        muted
+        style={{ display: 'none' }}
+      />
+    </>
   );
 } 
