@@ -11,106 +11,121 @@ export default function EntryPage() {
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [permissionGranted, setPermissionGranted] = useState(false);
-  const [permissionError, setPermissionError] = useState<string | null>(null);
   const router = useRouter();
 
   // Function to force request camera permission
   const forceRequestPermission = useCallback(async () => {
     try {
+      // Try to get from localStorage first
+      if (localStorage.getItem('cameraPermission') === 'granted') {
+        setPermissionGranted(true);
+        return true;
+      }
+
+      // Try to get existing permissions first
+      const permissions = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = permissions.filter(device => device.kind === 'videoinput');
+      
+      if (videoDevices.length === 0) {
+        return false;
+      }
+
+      // Try to get permission with minimal constraints first
       const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { 
+          facingMode: 'user',
+          width: { ideal: 640 }, // Start with lower resolution
+          height: { ideal: 480 }
+        },
+        audio: false // Explicitly disable audio
+      });
+
+      // If we get here, permission was granted
+      stream.getTracks().forEach(track => track.stop());
+      
+      // Now try with desired constraints
+      const highResStream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
           facingMode: 'user',
           width: { ideal: 1280 },
           height: { ideal: 720 }
-        } 
+        }
       });
+
+      highResStream.getTracks().forEach(track => track.stop());
       
-      stream.getTracks().forEach(track => track.stop());
+      // Save successful permission
       localStorage.setItem('cameraPermission', 'granted');
+      localStorage.setItem('cameraAccess', 'true');
+      localStorage.setItem('lastAccessTime', new Date().toISOString());
+      
       setPermissionGranted(true);
-      setPermissionError(null);
       return true;
+
     } catch (mediaError) {
       console.error('Camera permission error:', mediaError);
-      localStorage.setItem('cameraPermission', 'denied');
+      localStorage.removeItem('cameraPermission');
+      localStorage.removeItem('cameraAccess');
       setPermissionGranted(false);
-      
-      // Show specific error messages
-      if ((mediaError as { name: string }).name === 'NotAllowedError') {
-        setPermissionError(`Camera access was blocked. Please:
-
-1. Look for the camera icon 🎥 in your browser's address bar (top-right corner)
-2. Click it and select "Allow" for camera access
-3. The permission prompt will appear again automatically`);
-        
-        // Wait a moment and try requesting again
-        setTimeout(forceRequestPermission, 1000);
-      } else {
-        setPermissionError('Camera access is required. Please check your camera connection and browser settings.');
-      }
       return false;
     }
   }, []);
 
-  // Check and request permissions on mount and when tab becomes visible
+  // Check permissions on mount and visibility change
   useEffect(() => {
-    const checkAndRequestPermission = async () => {
+    let mounted = true;
+    
+    const checkPermission = async () => {
       try {
-        // First check if permission is already granted
         const result = await navigator.permissions.query({ name: 'camera' as PermissionName });
         
-        if (result.state === 'denied') {
-          // If denied, show error and try requesting again
-          setPermissionError('Camera access is required. Click "Try Again" to enable camera.');
-          return;
+        if (!mounted) return;
+
+        if (result.state === 'granted') {
+          await forceRequestPermission();
+        } else if (result.state === 'prompt') {
+          // Only prompt if the page has focus
+          if (document.hasFocus()) {
+            await forceRequestPermission();
+          }
         }
-        
-        // Always try to request permission
-        await forceRequestPermission();
-        
+
         // Listen for permission changes
-        result.addEventListener('change', () => {
+        result.addEventListener('change', async () => {
+          if (!mounted) return;
           if (result.state === 'granted') {
-            forceRequestPermission();
+            await forceRequestPermission();
           } else {
             setPermissionGranted(false);
-            // Try requesting again if denied
-            setTimeout(forceRequestPermission, 500);
           }
         });
       } catch {
+        if (!mounted) return;
         // If permissions API fails, try direct camera access
         await forceRequestPermission();
       }
     };
 
-    // Check immediately on mount
-    checkAndRequestPermission();
+    // Check on mount
+    checkPermission();
 
     // Check when tab becomes visible
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        checkAndRequestPermission();
+        checkPermission();
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    
     return () => {
+      mounted = false;
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [forceRequestPermission]);
 
   const handleRequestPermission = async () => {
     await forceRequestPermission();
-  };
-
-  const handleRefresh = () => {
-    // Clear any stored permission state
-    localStorage.removeItem('cameraPermission');
-    // Force a new permission request
-    forceRequestPermission();
-    // Reload the page after a short delay
-    setTimeout(() => window.location.reload(), 500);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -167,102 +182,63 @@ export default function EntryPage() {
           className="object-cover"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70" />
+        <div className="absolute inset-0 bg-white/90 dark:bg-gray-900/90" />
       </div>
 
       {!permissionGranted ? (
         // Camera Permission Required Screen
         <div className="relative min-h-screen flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-2xl w-full shadow-2xl">
-            <div className="text-center mb-8">
-              <div className="text-6xl mb-4">📸</div>
-              <h2 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-4">
-                Camera Access Required
+          <div className="relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-8 max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-gray-700">
+            <div className="text-center">
+              <div className="flex justify-center mb-8">
+                <Image
+                  src="/tcf.jpg"
+                  alt="TCF Logo"
+                  width={280}
+                  height={120}
+                  className="object-contain"
+                  priority
+                />
+              </div>
+              <h2 className="text-2xl font-bold text-[#006838] dark:text-green-400 mb-4">
+                Welcome to TCF Deutsche Campus
               </h2>
-              
-              {/* Always show error message if it exists */}
-              {permissionError && (
-                <div className="bg-red-50 dark:bg-red-900/50 p-6 rounded-xl mb-6 text-left">
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="text-2xl">⚠️</span>
-                    <h3 className="font-semibold text-red-700 dark:text-red-400">Camera Access Needed</h3>
-                  </div>
-                  <p className="text-red-600 dark:text-red-300 whitespace-pre-line text-sm mb-4">
-                    {permissionError}
-                  </p>
-                  <div className="flex gap-3 mt-4">
-                    <button
-                      onClick={handleRefresh}
-                      className="flex-1 bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
-                    >
-                      Refresh & Try Again
-                    </button>
-                    <button
-                      onClick={handleRequestPermission}
-                      className="flex-1 bg-gray-100 text-gray-700 py-3 px-4 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
-                    >
-                      Request Permission
-                    </button>
-                  </div>
-                </div>
-              )}
+              <p className="text-gray-700 dark:text-gray-300 mb-6">
+                For security and attendance purposes, we need your agreement to use the camera. This helps us maintain a safe learning environment.
+              </p>
 
-              {!permissionError && (
-                <p className="text-gray-600 dark:text-gray-300 mb-6">
-                  You must enable camera access to continue. This is required for:
+              <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm p-6 rounded-xl mb-8 border border-[#006838]/20">
+                <h3 className="font-semibold text-[#006838] dark:text-green-400 mb-3">
+                  By proceeding, you agree to:
+                </h3>
+                <ul className="text-left text-gray-700 dark:text-gray-200 space-y-3">
+                  <li className="flex items-center">
+                    <span className="mr-2 text-[#006838] dark:text-green-400">✓</span>
+                    Allow camera access for attendance tracking
+                  </li>
+                  <li className="flex items-center">
+                    <span className="mr-2 text-[#006838] dark:text-green-400">✓</span>
+                    Help maintain campus security
+                  </li>
+                  <li className="flex items-center">
+                    <span className="mr-2 text-[#006838] dark:text-green-400">✓</span>
+                    Support automated safety monitoring
+                  </li>
+                </ul>
+              </div>
+
+              <div className="space-y-4">
+                <button
+                  onClick={handleRequestPermission}
+                  className="w-full bg-[#006838] hover:bg-[#005830] text-white py-4 px-6 rounded-xl font-semibold transition-all duration-200 transform hover:scale-[1.02] hover:shadow-lg"
+                >
+                  I Agree & Continue
+                </button>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  You must agree to continue to the campus portal
                 </p>
-              )}
+              </div>
             </div>
-
-            {/* Only show these sections if there's no error */}
-            {!permissionError && (
-              <>
-                <div className="space-y-6 mb-8">
-                  <div className="flex items-start space-x-4">
-                    <div className="text-3xl">🔒</div>
-                    <div>
-                      <h3 className="font-semibold text-gray-800 dark:text-white mb-1">Security</h3>
-                      <p className="text-gray-600 dark:text-gray-300">For campus security and student safety monitoring</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <div className="text-3xl">📝</div>
-                    <div>
-                      <h3 className="font-semibold text-gray-800 dark:text-white mb-1">Attendance</h3>
-                      <p className="text-gray-600 dark:text-gray-300">Automated attendance tracking system</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <div className="text-3xl">🛡️</div>
-                    <div>
-                      <h3 className="font-semibold text-gray-800 dark:text-white mb-1">Safety Protocols</h3>
-                      <p className="text-gray-600 dark:text-gray-300">Monitoring safety and health guidelines</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-blue-50 dark:bg-blue-900/50 p-4 rounded-lg mb-8">
-                  <p className="text-blue-600 dark:text-blue-300 text-sm">
-                    <span className="font-bold">Privacy Notice:</span> Your privacy is important to us. Camera access is used only for school safety and administrative purposes.
-                  </p>
-                </div>
-
-                <div className="flex flex-col gap-4">
-                  <button
-                    onClick={handleRequestPermission}
-                    className="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <span className="text-xl">🎥</span>
-                    Enable Camera Access
-                  </button>
-                  <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-                    You cannot proceed without enabling camera access
-                  </p>
-                </div>
-              </>
-            )}
           </div>
         </div>
       ) : (
