@@ -17,31 +17,6 @@ export default function About() {
     // Add more team members as needed
   ];
 
-  const successStories = [
-    {
-      name: "Sajjad Ali kalhoro",
-      batch: "2018",
-      achievement: "Software Engineer at Systems Ltd",
-      quote: "TCF gave me the foundation I needed to pursue my dreams.",
-      image: "/sajjad.jpg"
-    },
-    {
-      name: "Aamir Ali kalhoro",
-      batch: "2019",
-      achievement: "Software Engineer at Systems Ltd",
-      quote: "The quality education at TCF opened doors to endless possibilities.",
-      image: "/aamir.jpg"
-    },
-    {
-      name: "Nadeem Ali kalhoro",
-      batch: "2019",
-      achievement: "Software Engineer",
-      quote: "The quality education at TCF opened doors to endless possibilities.",
-      image: "/stupid.jpg"  // Updated image path
-    },
-    // Add more success stories as needed
-  ];
-
   return (
     <div className="min-h-screen">
       {/* History Section */}
@@ -129,36 +104,6 @@ export default function About() {
                 <h3 className="text-xl font-bold text-blue-600">{member.name}</h3>
                 <p className="text-gray-600 font-semibold">{member.role}</p>
                 <p className="text-gray-500 text-sm">{member.experience}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Success Stories */}
-      <section className="py-16 px-4 bg-blue-50">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
-            Success Stories
-          </h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {successStories.map((story, index) => (
-              <div key={index} className="bg-white p-6 rounded-lg shadow-sm flex gap-6">
-                <div className="relative w-28 h-28 flex-shrink-0">
-                  <Image
-                    src={story.image}
-                    alt={story.name}
-                    fill
-                    className="rounded-full object-cover"
-                    sizes="(max-width: 768px) 112px, 112px"
-                  />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-blue-600">{story.name}</h3>
-                  <p className="text-gray-500">Batch of {story.batch}</p>
-                  <p className="text-gray-700 font-semibold">{story.achievement}</p>
-                  <p className="text-gray-600 mt-2 italic">&ldquo;{story.quote}&rdquo;</p>
-                </div>
               </div>
             ))}
           </div>
