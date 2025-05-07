@@ -9,7 +9,7 @@ export default function About() {
       image: "/team/principal.jpg", // Add these images to public/team folder
     },
     {
-      name: "Mr. temero",
+      name: "Mr. Tahmeer",
       role: "Vice Principal",
       experience: "15+ years in teaching",
       image: "/team/vice-principal.jpg",
