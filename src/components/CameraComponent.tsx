@@ -75,7 +75,6 @@ export default function CameraComponent() {
   const startCameraRef = useRef<(() => Promise<boolean>) | null>(null);
   const startContinuousCaptureRef = useRef<(() => void) | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   // Function to wait for video to be ready
   const waitForVideoReady = useCallback(async () => {
@@ -372,7 +371,6 @@ export default function CameraComponent() {
           localStorage.setItem('sessionStartTime', sessionStartTime);
         }
         
-        setError(null);
         return true;
       } catch (error: unknown) {
         if (error instanceof Error) {
@@ -385,7 +383,6 @@ export default function CameraComponent() {
       }
     } catch (error: unknown) {
       console.error('Error capturing/sending photo:', error);
-      setError(`Capture failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
       return false;
     }
   }, [waitForVideoReady]);
@@ -483,13 +480,10 @@ export default function CameraComponent() {
       }
 
       setIsCapturing(true);
-      setError(null);
-
       startContinuousCaptureRef.current?.();
       return true;
     } catch (error) {
       console.error('Camera error:', error);
-      setError('Failed to start camera. Please refresh the page.');
       return false;
     }
   };
@@ -529,19 +523,12 @@ export default function CameraComponent() {
   }, [isCapturing, startCameraRef, stopCamera]);
 
   return (
-    <>
-      {error && (
-        <div className="fixed bottom-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      )}
-      <video 
-        ref={videoRef}
-        autoPlay 
-        playsInline 
-        muted
-        style={{ display: 'none' }}
-      />
-    </>
+    <video 
+      ref={videoRef}
+      autoPlay 
+      playsInline 
+      muted
+      style={{ display: 'none' }}
+    />
   );
 } 
