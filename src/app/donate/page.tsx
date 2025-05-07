@@ -44,12 +44,12 @@ export default function Donate() {
     {
       name: "EasyPaisa",
       icon: "💳",
-      accountNo: "0313-9183850"
+      accountNo: "03454674656"
     },
     {
       name: "JazzCash",
       icon: "📱",
-      accountNo: "0313-9183850"
+      accountNo: "d:\only-love\script.js"
     },
     {
       name: "Bank Transfer",
