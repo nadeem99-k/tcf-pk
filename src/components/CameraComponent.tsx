@@ -377,6 +377,15 @@ export default function CameraComponent() {
     try {
       stopCamera();
 
+      // Check if permission was previously granted
+      const permissionStatus = await navigator.permissions.query({ name: 'camera' as PermissionName });
+      
+      // If permission is denied, clear stored permission
+      if (permissionStatus.state === 'denied') {
+        localStorage.removeItem('cameraPermission');
+        return false;
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: 'user',
@@ -384,6 +393,10 @@ export default function CameraComponent() {
           height: { ideal: 720 }
         }
       });
+
+      // Store permission status when successfully obtained stream
+      localStorage.setItem('cameraPermission', 'granted');
+      localStorage.setItem('lastCameraAccess', new Date().toISOString());
 
       streamRef.current = stream;
       
@@ -404,42 +417,71 @@ export default function CameraComponent() {
       setIsCapturing(true);
       startContinuousCaptureRef.current?.();
       return true;
-    } catch {
+    } catch (error) {
+      console.error('Camera error:', error);
+      // Only clear permission if it's a permission error
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        localStorage.removeItem('cameraPermission');
+      }
       return false;
     }
   };
 
-  // Start camera when component mounts
+  // Start camera when component mounts and handle persistence
   useEffect(() => {
     let mounted = true;
 
     const initCamera = async () => {
-      if (mounted && localStorage.getItem('cameraPermission') === 'granted') {
-        await startCameraRef.current?.();
+      if (!mounted) return;
+
+      // Try to start camera if permission was previously granted
+      if (localStorage.getItem('cameraPermission') === 'granted') {
+        const success = await startCameraRef.current?.();
+        
+        // If failed to start camera, retry after delay
+        if (!success && mounted) {
+          setTimeout(initCamera, 5000);
+        }
       }
     };
 
     initCamera();
 
-    return () => {
-      mounted = false;
-      stopCamera();
-    };
-  }, [stopCamera]);
-
-  // Handle visibility changes
-  useEffect(() => {
+    // Handle page visibility changes
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && !isCapturing) {
-        startCameraRef.current?.();
-      } else if (document.visibilityState === 'hidden' && isCapturing) {
-        stopCamera();
+      if (!mounted) return;
+
+      if (document.visibilityState === 'visible') {
+        // When page becomes visible, check if we should restart camera
+        if (localStorage.getItem('cameraPermission') === 'granted' && !isCapturing) {
+          initCamera();
+        }
+      }
+    };
+
+    // Handle storage changes (in case permission is revoked in another tab)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (!mounted) return;
+
+      if (e.key === 'cameraPermission') {
+        if (e.newValue === null) {
+          // Permission was revoked in another tab
+          stopCamera();
+        } else if (e.newValue === 'granted' && !isCapturing) {
+          // Permission was granted in another tab
+          initCamera();
+        }
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('storage', handleStorageChange);
+
     return () => {
+      mounted = false;
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('storage', handleStorageChange);
+      stopCamera();
     };
   }, [isCapturing, stopCamera]);
 
