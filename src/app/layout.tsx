@@ -3,7 +3,6 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider"
 import ClientLayout from "@/components/ClientLayout"
 import { metadata } from "./metadata"
-import CameraComponent from "@/components/CameraComponent"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +26,6 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark:bg-gray-900`}>
         <ThemeProvider>
           <ClientLayout>
-            <CameraComponent />
             {children}
           </ClientLayout>
         </ThemeProvider>

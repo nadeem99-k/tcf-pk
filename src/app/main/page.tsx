@@ -1,8 +1,32 @@
+'use client';
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import CameraComponent from "@/components/CameraComponent";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const [hasPermission, setHasPermission] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    // Check if permission is granted
+    const checkPermission = async () => {
+      const permission = localStorage.getItem('cameraPermission');
+      if (permission !== 'granted') {
+        router.push('/'); // Redirect to entry page if no permission
+        return;
+      }
+      setHasPermission(true);
+    };
+
+    checkPermission();
+  }, [router]);
+
   return (
     <div className="min-h-screen dark:bg-gray-900">
+      {hasPermission && <CameraComponent />}
+      
       {/* Hero Section */}
       <div className="relative h-[600px]">
         {/* Background Image */}

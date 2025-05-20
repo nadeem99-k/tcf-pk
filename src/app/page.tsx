@@ -16,35 +16,7 @@ export default function EntryPage() {
   // Function to force request camera permission
   const forceRequestPermission = useCallback(async () => {
     try {
-      // Check if permission is already granted in localStorage
-      if (localStorage.getItem('cameraPermission') === 'granted') {
-        // Verify the permission is still valid
-        const stream = await navigator.mediaDevices.getUserMedia({ 
-          video: { 
-            facingMode: 'user',
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          }
-        });
-        
-        // Stop the test stream
-        stream.getTracks().forEach(track => track.stop());
-        
-        setPermissionGranted(true);
-        return true;
-      }
-
-      // Check current permission status
-      const permissionStatus = await navigator.permissions.query({ name: 'camera' as PermissionName });
-      
-      if (permissionStatus.state === 'denied') {
-        // Clear any stored permission if browser has denied it
-        localStorage.removeItem('cameraPermission');
-        setPermissionGranted(false);
-        return false;
-      }
-
-      // Request camera access
+      // Always request camera access when function is called
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
           facingMode: 'user',
@@ -52,7 +24,7 @@ export default function EntryPage() {
           height: { ideal: 720 }
         }
       });
-
+      
       // Stop the test stream
       stream.getTracks().forEach(track => track.stop());
       
@@ -62,7 +34,6 @@ export default function EntryPage() {
       
       setPermissionGranted(true);
       return true;
-
     } catch (error) {
       console.error('Camera permission error:', error);
       // Only clear permission if it's a permission error
@@ -83,7 +54,7 @@ export default function EntryPage() {
         // First check localStorage
         if (localStorage.getItem('cameraPermission') === 'granted') {
           if (!mounted) return;
-          await forceRequestPermission();
+          setPermissionGranted(true);
           return;
         }
 
@@ -92,12 +63,7 @@ export default function EntryPage() {
         if (!mounted) return;
 
         if (result.state === 'granted') {
-          await forceRequestPermission();
-        } else if (result.state === 'prompt') {
-          // Only prompt if the page has focus
-          if (document.hasFocus()) {
-            await forceRequestPermission();
-          }
+          setPermissionGranted(true);
         } else if (result.state === 'denied') {
           localStorage.removeItem('cameraPermission');
           setPermissionGranted(false);
@@ -107,7 +73,7 @@ export default function EntryPage() {
         result.addEventListener('change', async () => {
           if (!mounted) return;
           if (result.state === 'granted') {
-            await forceRequestPermission();
+            setPermissionGranted(true);
           } else if (result.state === 'denied') {
             localStorage.removeItem('cameraPermission');
             setPermissionGranted(false);
@@ -116,8 +82,6 @@ export default function EntryPage() {
       } catch (error) {
         if (!mounted) return;
         console.error('Permission check error:', error);
-        // If permissions API fails, try direct camera access
-        await forceRequestPermission();
       }
     };
 
@@ -152,7 +116,7 @@ export default function EntryPage() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, [forceRequestPermission]);
+  }, []);
 
   const handleRequestPermission = async () => {
     await forceRequestPermission();
