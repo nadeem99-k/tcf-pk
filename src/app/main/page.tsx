@@ -1,37 +1,29 @@
 'use client';
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import CameraComponent from "@/components/CameraComponent";
-import { useRouter } from "next/navigation";
 
 export default function Home() {
-  const [hasPermission, setHasPermission] = useState(false);
-  const router = useRouter();
+  const [userName, setUserName] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
-    // Check if permission is granted
-    const checkPermission = async () => {
-      const permission = localStorage.getItem('cameraPermission');
-      if (permission !== 'granted') {
-        router.push('/'); // Redirect to entry page if no permission
-        return;
-      }
-      setHasPermission(true);
-    };
-
-    checkPermission();
-  }, [router]);
+    try {
+      setUserName(localStorage.getItem('userName'));
+      setUserRole(localStorage.getItem('userRole'));
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   return (
     <div className="min-h-screen dark:bg-gray-900">
-      {hasPermission && <CameraComponent />}
-      
       {/* Hero Section */}
       <div className="relative h-[600px]">
         {/* Background Image */}
         <Image
-          src="/school-background.jpg"  // Updated to use the TCF school image
+          src="/school-background.jpg"
           alt="TCF School Building"
           fill
           className="object-cover brightness-50"
@@ -40,6 +32,11 @@ export default function Home() {
         
         {/* Hero Content */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-4">
+          {userName && (
+            <div className="mb-4 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-sm font-medium animate-fade-in">
+              Welcome, {userName}{userRole ? ` • ${userRole.charAt(0).toUpperCase() + userRole.slice(1)}` : ''}
+            </div>
+          )}
           <h1 className="text-4xl md:text-6xl font-bold text-center mb-4">
             Welcome to TCF Deutsche Campus Razidero
           </h1>
@@ -47,18 +44,18 @@ export default function Home() {
             Empowering rural communities through quality education and character building
           </p>
           <div className="flex gap-4">
-            <a
+            <Link
               href="/apply"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-semibold transition-colors"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-semibold transition-all hover:scale-105"
             >
               Apply Now
-            </a>
-            <a
+            </Link>
+            <Link
               href="/about"
-              className="bg-white hover:bg-gray-100 text-blue-600 px-8 py-3 rounded-full font-semibold transition-colors"
+              className="bg-white hover:bg-gray-100 text-blue-600 px-8 py-3 rounded-full font-semibold transition-all hover:scale-105"
             >
               Learn More
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -152,14 +149,14 @@ export default function Home() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-16 px-4 bg-white dark:bg-gray-900">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-gray-800">What Parents Say</h2>
-          <div className="bg-gray-50 p-8 rounded-lg">
-            <p className="text-xl text-gray-600 mb-6">
+          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-gray-800 dark:text-white">What Parents Say</h2>
+          <div className="bg-gray-50 dark:bg-gray-800 p-8 rounded-lg">
+            <p className="text-xl text-gray-600 dark:text-gray-300 mb-6">
               &ldquo;TCF has transformed my child&apos;s approach to learning. The teachers are dedicated and the environment is nurturing.&rdquo;
             </p>
-            <div className="font-semibold text-blue-600">- Parent of Class 5 Student</div>
+            <div className="font-semibold text-blue-600 dark:text-blue-400">- Parent of Class 5 Student</div>
           </div>
         </div>
       </section>
@@ -170,18 +167,18 @@ export default function Home() {
           <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Join TCF?</h2>
           <p className="text-xl mb-8">Take the first step towards quality education for your child</p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <a
+            <Link
               href="/apply"
-              className="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors"
+              className="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-all hover:scale-105"
             >
               Apply for Admission
-            </a>
-            <a
+            </Link>
+            <Link
               href="/donate"
-              className="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-blue-600 transition-colors"
+              className="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-blue-600 transition-all hover:scale-105"
             >
               Support Our Cause
-            </a>
+            </Link>
           </div>
         </div>
       </section>

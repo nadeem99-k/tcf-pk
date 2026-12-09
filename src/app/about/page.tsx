@@ -6,23 +6,22 @@ export default function About() {
       name: "Ms. Sadaf Shaikh",
       role: "Principal",
       experience: "20+ years in education",
-      image: "/team/principal.jpg", // Add these images to public/team folder
+      initials: "SS",
     },
     {
       name: "Mr. Tahmeer",
       role: "Vice Principal",
       experience: "15+ years in teaching",
-      image: "/team/vice-principal.jpg",
+      initials: "MT",
     },
-    // Add more team members as needed
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pt-16 dark:bg-gray-900">
       {/* History Section */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-16 px-4 bg-white dark:bg-gray-900">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-bold text-center mb-12 text-gray-800">
+          <h1 className="text-4xl md:text-5xl font-bold text-center mb-12 text-gray-800 dark:text-white">
             Our Journey
           </h1>
           <div className="grid md:grid-cols-2 gap-8 items-center">
@@ -36,13 +35,13 @@ export default function About() {
               />
             </div>
             <div>
-              <h2 className="text-2xl font-bold mb-4 text-blue-600">Our History</h2>
-              <p className="text-gray-700 mb-4">
+              <h2 className="text-2xl font-bold mb-4 text-blue-600 dark:text-blue-400">Our History</h2>
+              <p className="text-gray-700 dark:text-gray-300 mb-4">
                 Established in 1995, The Citizens Foundation (TCF) began with the mission 
                 to provide quality education to underprivileged children. What started 
                 with just five schools has now grown into a nationwide movement.
               </p>
-              <p className="text-gray-700">
+              <p className="text-gray-700 dark:text-gray-300">
                 Our school has been serving the community since 2005, transforming 
                 lives through education and creating opportunities for thousands of students.
               </p>
@@ -52,9 +51,9 @@ export default function About() {
       </section>
 
       {/* Mission & Values */}
-      <section className="py-16 px-4 bg-gray-50">
+      <section className="py-16 px-4 bg-gray-50 dark:bg-gray-800">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-12 text-gray-800">Our Values</h2>
+          <h2 className="text-3xl font-bold mb-12 text-gray-800 dark:text-white">Our Values</h2>
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
@@ -73,10 +72,10 @@ export default function About() {
                 icon: "💡"
               }
             ].map((value, index) => (
-              <div key={index} className="bg-white p-6 rounded-lg shadow-sm">
+              <div key={index} className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-sm">
                 <div className="text-4xl mb-4">{value.icon}</div>
-                <h3 className="text-xl font-bold mb-2 text-blue-600">{value.title}</h3>
-                <p className="text-gray-600">{value.description}</p>
+                <h3 className="text-xl font-bold mb-2 text-blue-600 dark:text-blue-400">{value.title}</h3>
+                <p className="text-gray-600 dark:text-gray-300">{value.description}</p>
               </div>
             ))}
           </div>
@@ -84,26 +83,20 @@ export default function About() {
       </section>
 
       {/* Team Section */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-16 px-4 bg-white dark:bg-gray-900">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
+          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800 dark:text-white">
             Meet Our Team
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 max-w-3xl mx-auto gap-8">
             {teamMembers.map((member, index) => (
-              <div key={index} className="bg-gray-50 p-6 rounded-lg text-center">
-                <div className="mb-4 relative mx-auto w-40 h-40">
-                  <Image
-                    src={member.image}
-                    alt={member.name}
-                    fill
-                    className="rounded-full object-cover"
-                    sizes="(max-width: 768px) 160px, 160px"
-                  />
+              <div key={index} className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg text-center shadow-sm">
+                <div className="mb-4 mx-auto w-32 h-32 rounded-full bg-gradient-to-br from-blue-600 to-green-600 text-white flex items-center justify-center text-3xl font-bold shadow-md">
+                  {member.initials}
                 </div>
-                <h3 className="text-xl font-bold text-blue-600">{member.name}</h3>
-                <p className="text-gray-600 font-semibold">{member.role}</p>
-                <p className="text-gray-500 text-sm">{member.experience}</p>
+                <h3 className="text-xl font-bold text-blue-600 dark:text-blue-400">{member.name}</h3>
+                <p className="text-gray-600 dark:text-gray-300 font-semibold">{member.role}</p>
+                <p className="text-gray-500 dark:text-gray-400 text-sm">{member.experience}</p>
               </div>
             ))}
           </div>

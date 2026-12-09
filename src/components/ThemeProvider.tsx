@@ -9,32 +9,19 @@ const ThemeContext = createContext({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState('light')
-  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    // Check system preference
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-    // Get saved theme or use system preference
     const savedTheme = localStorage.getItem('theme') || systemTheme
     setTheme(savedTheme)
-    
-    if (savedTheme === 'dark') {
-      document.documentElement.classList.add('dark')
-    }
-    
-    setMounted(true)
+    document.documentElement.classList.toggle('dark', savedTheme === 'dark')
   }, [])
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light'
     setTheme(newTheme)
     localStorage.setItem('theme', newTheme)
-    document.documentElement.classList.toggle('dark')
-  }
-
-  // Prevent hydration mismatch
-  if (!mounted) {
-    return null
+    document.documentElement.classList.toggle('dark', newTheme === 'dark')
   }
 
   return (
