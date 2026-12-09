@@ -3,19 +3,68 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
   const [userName, setUserName] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [cameraStatus, setCameraStatus] = useState<string | null>(null);
+  const [isVerified, setIsVerified] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    try {
-      setUserName(localStorage.getItem('userName'));
-      setUserRole(localStorage.getItem('userRole'));
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
+    let active = true;
+
+    const verifyAccess = async () => {
+      try {
+        const storedName = localStorage.getItem('userName');
+        const storedRole = localStorage.getItem('userRole');
+        const permission = localStorage.getItem('cameraPermission');
+
+        if (!storedName || (permission !== 'granted' && permission !== 'unavailable')) {
+          router.replace('/');
+          return;
+        }
+
+        if (permission === 'granted' && navigator.permissions?.query) {
+          try {
+            const status = await navigator.permissions.query({ name: 'camera' as PermissionName });
+            if (status.state === 'denied') {
+              localStorage.removeItem('cameraPermission');
+              router.replace('/');
+              return;
+            }
+          } catch {
+            // Some browsers do not support permissions.query for 'camera'
+          }
+        }
+
+        if (!active) return;
+        setUserName(storedName);
+        setUserRole(storedRole);
+        setCameraStatus(permission);
+        setIsVerified(true);
+      } catch {
+        router.replace('/');
+      }
+    };
+
+    verifyAccess();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  if (!isVerified) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900">
+        <div className="flex flex-col items-center gap-3 text-gray-600 dark:text-gray-300">
+          <div className="h-8 w-8 rounded-full border-4 border-blue-600/30 border-t-blue-600 animate-spin" />
+          <p className="text-sm font-medium">Verifying campus access...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen dark:bg-gray-900">
@@ -33,8 +82,15 @@ export default function Home() {
         {/* Hero Content */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-4">
           {userName && (
-            <div className="mb-4 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-sm font-medium animate-fade-in">
-              Welcome, {userName}{userRole ? ` • ${userRole.charAt(0).toUpperCase() + userRole.slice(1)}` : ''}
+            <div className="mb-4 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-sm font-medium animate-fade-in flex items-center gap-2">
+              <span>
+                Welcome, {userName}{userRole ? ` • ${userRole.charAt(0).toUpperCase() + userRole.slice(1)}` : ''}
+              </span>
+              {cameraStatus === 'granted' && (
+                <span className="px-2 py-0.5 rounded-full bg-green-500/80 text-white text-xs font-semibold">
+                  📷 Camera Verified
+                </span>
+              )}
             </div>
           )}
           <h1 className="text-4xl md:text-6xl font-bold text-center mb-4">
