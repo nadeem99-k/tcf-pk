@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 export default function Gallery() {
   const galleryCategories = [
@@ -161,14 +160,14 @@ export default function Gallery() {
           <p className="text-xl mb-8 text-blue-100 animate-fade-in-up animate-delay-100">
             Experience the vibrant learning environment at TCF Deutsche Campus Razidero
           </p>
-          <Link
+          <a
             href="/contact"
             className="inline-block bg-white text-blue-600 px-8 py-3 rounded-full font-semibold 
                      hover:bg-blue-50 hover:scale-105 transform transition-all duration-300 
                      shadow-lg hover:shadow-xl animate-scale-in animate-delay-200"
           >
             Schedule a Visit
-          </Link>
+          </a>
         </div>
       </section>
     </div>

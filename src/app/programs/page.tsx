@@ -127,7 +127,7 @@ export default function Programs() {
       </section>
 
       {/* Learning Methods */}
-      <section id="learning-methods" className="py-16 px-4 bg-gray-50 dark:bg-gray-800">
+      <section className="py-16 px-4 bg-gray-50">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
             Learning Methods
@@ -153,7 +153,7 @@ export default function Programs() {
       </section>
 
       {/* Activities Section */}
-      <section id="activities" className="py-16 px-4 bg-white dark:bg-gray-900">
+      <section className="py-16 px-4 bg-white">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">
             Extracurricular Activities

@@ -1,7 +1,4 @@
-'use client';
-
 import Image from "next/image";
-import { useState } from "react";
 
 // Add these interfaces at the top after imports
 interface Update {
@@ -25,16 +22,6 @@ interface BlogPost {
 }
 
 export default function News() {
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setSubscribed(true);
-    setNewsletterEmail("");
-  };
-
   const latestUpdates = [
     {
       title: "Admissions Open for 2024-25",
@@ -57,7 +44,7 @@ export default function News() {
       title: "Annual Sports Day 2024",
       date: "March 5, 2024",
       category: "Events",
-      image: "/childernintcfven.jpg",
+      image: "/playground.jpg",
       summary: "Students showcased their athletic talents in various sports competitions.",
       tag: "Event"
     }
@@ -165,6 +152,7 @@ export default function News() {
 
   const NewsletterSection = () => (
     <section className="py-16 px-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white relative overflow-hidden">
+      <div className="absolute inset-0 bg-[url('/pattern.png')] opacity-10" />
       <div className="max-w-4xl mx-auto text-center relative">
         <h2 className="text-3xl font-bold mb-6 animate-fade-in-up hover:text-blue-100 transition-colors">
           Stay Updated
@@ -172,14 +160,9 @@ export default function News() {
         <p className="text-xl mb-8 text-blue-100 animate-fade-in-up animate-delay-100">
           Subscribe to our newsletter for the latest updates and news
         </p>
-        <form onSubmit={handleSubscribe} className="max-w-md mx-auto flex gap-4 animate-fade-in-up animate-delay-200">
+        <form className="max-w-md mx-auto flex gap-4 animate-fade-in-up animate-delay-200">
           <input
             type="email"
-            value={newsletterEmail}
-            onChange={(e) => {
-              setNewsletterEmail(e.target.value);
-              if (subscribed) setSubscribed(false);
-            }}
             placeholder="Enter your email"
             className="flex-1 px-4 py-3 rounded-lg text-gray-900 focus:outline-none focus:ring-2 
                      focus:ring-blue-400 hover:ring-2 hover:ring-blue-300 transition-all duration-300"
@@ -196,11 +179,6 @@ export default function News() {
                           opacity-0 group-hover:opacity-100 transition-all duration-500" />
           </button>
         </form>
-        {subscribed && (
-          <p className="mt-4 text-sm font-medium text-green-200">
-            Thank you for subscribing to TCF campus updates!
-          </p>
-        )}
       </div>
     </section>
   );

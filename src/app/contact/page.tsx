@@ -1,21 +1,6 @@
-'use client';
-
 import Image from "next/image";
-import { useState } from "react";
 
 export default function Contact() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
-    setSent(true);
-  };
-
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -91,106 +76,73 @@ export default function Contact() {
       {/* Contact Form Section */}
       <section className="py-16 px-4 bg-gray-50">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800 dark:text-white animate-fade-in-up">
+          <h2 className="text-3xl font-bold text-center mb-8 text-gray-800 animate-fade-in-up">
             Send us a Message
           </h2>
-          {sent ? (
-            <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-sm text-center space-y-4">
-              <div className="text-5xl">📩</div>
-              <h3 className="text-2xl font-bold text-green-600 dark:text-green-400">
-                Message Sent!
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                Thank you, <strong>{name}</strong>. We received your message and will reply to {email} soon.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSent(false);
-                  setName("");
-                  setEmail("");
-                  setSubject("");
-                  setMessage("");
-                }}
-                className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-              >
-                Send Another Message
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-sm animate-fade-in-up animate-delay-100">
-              <div className="grid md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="name">
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full px-4 py-2 border dark:border-gray-700 dark:bg-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 
-                               focus:ring-blue-200 transition-all duration-300 hover:border-blue-300"
-                    placeholder="Enter your name"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="email">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-2 border dark:border-gray-700 dark:bg-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
-                    placeholder="Enter your email"
-                    required
-                  />
-                </div>
-              </div>
-              <div className="mb-6">
-                <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="subject">
-                  Subject
+          <form className="bg-white p-8 rounded-lg shadow-sm animate-fade-in-up animate-delay-100">
+            <div className="grid md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <label className="block text-gray-700 mb-2" htmlFor="name">
+                  Your Name
                 </label>
                 <input
                   type="text"
-                  id="subject"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="w-full px-4 py-2 border dark:border-gray-700 dark:bg-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
-                  placeholder="Enter subject"
+                  id="name"
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 focus:ring-2 
+                             focus:ring-blue-200 transition-all duration-300 hover:border-blue-300"
+                  placeholder="Enter your name"
                   required
                 />
               </div>
-              <div className="mb-6">
-                <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="message">
-                  Message
+              <div>
+                <label className="block text-gray-700 mb-2" htmlFor="email">
+                  Email Address
                 </label>
-                <textarea
-                  id="message"
-                  rows={5}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-4 py-2 border dark:border-gray-700 dark:bg-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
-                  placeholder="Enter your message"
+                <input
+                  type="email"
+                  id="email"
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
+                  placeholder="Enter your email"
                   required
-                ></textarea>
+                />
               </div>
-              <button
-                type="submit"
-                className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold 
-                           hover:bg-blue-700 transform hover:scale-[1.02] transition-all
-                           shadow-sm hover:shadow-md relative overflow-hidden
-                           group"
-              >
-                <span className="relative z-10">Send Message</span>
-                <div className="absolute inset-0 bg-blue-500 transform scale-x-0 group-hover:scale-x-100 
-                                transition-transform origin-left duration-500"></div>
-              </button>
-            </form>
-          )}
+            </div>
+            <div className="mb-6">
+              <label className="block text-gray-700 mb-2" htmlFor="subject">
+                Subject
+              </label>
+              <input
+                type="text"
+                id="subject"
+                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
+                placeholder="Enter subject"
+                required
+              />
+            </div>
+            <div className="mb-6">
+              <label className="block text-gray-700 mb-2" htmlFor="message">
+                Message
+              </label>
+              <textarea
+                id="message"
+                rows={5}
+                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
+                placeholder="Enter your message"
+                required
+              ></textarea>
+            </div>
+            <button
+              type="submit"
+              className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold 
+                         hover:bg-blue-700 transform hover:scale-[1.02] transition-all
+                         shadow-sm hover:shadow-md relative overflow-hidden
+                         group"
+            >
+              <span className="relative z-10">Send Message</span>
+              <div className="absolute inset-0 bg-blue-500 transform scale-x-0 group-hover:scale-x-100 
+                              transition-transform origin-left duration-500"></div>
+            </button>
+          </form>
         </div>
       </section>
 

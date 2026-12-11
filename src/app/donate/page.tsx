@@ -1,20 +1,6 @@
-'use client';
-
 import Image from "next/image";
-import { useState } from "react";
 
 export default function Donate() {
-  const [donorName, setDonorName] = useState("");
-  const [donorEmail, setDonorEmail] = useState("");
-  const [amount, setAmount] = useState("5000");
-  const [paymentMethod, setPaymentMethod] = useState("EasyPaisa");
-  const [donated, setDonated] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!donorName.trim() || !donorEmail.trim() || !amount) return;
-    setDonated(true);
-  };
   const impactStats = [
     {
       number: "500+",
@@ -63,7 +49,7 @@ export default function Donate() {
     {
       name: "JazzCash",
       icon: "📱",
-      accountNo: "03454674656"
+      accountNo: "d:\only-love\script.js"
     },
     {
       name: "Bank Transfer",
@@ -149,54 +135,32 @@ export default function Donate() {
       {/* Donation Form */}
       <section className="py-16 px-4 bg-gray-50">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800 dark:text-white animate-fade-in-up">
+          <h2 className="text-3xl font-bold text-center mb-12 text-gray-800 animate-fade-in-up">
             Make a Donation
           </h2>
-          {donated ? (
-            <div className="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg text-center space-y-4">
-              <div className="text-5xl">💝</div>
-              <h3 className="text-2xl font-bold text-green-600 dark:text-green-400">
-                Thank You for Your Pledge!
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                Dear <strong>{donorName}</strong>, thank you for pledging <strong>Rs. {parseInt(amount, 10).toLocaleString()}</strong> via <strong>{paymentMethod}</strong>. Please follow the payment instructions below to complete your transfer.
-              </p>
-              <button
-                type="button"
-                onClick={() => setDonated(false)}
-                className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-              >
-                Make Another Donation
-              </button>
-            </div>
-          ) : (
-          <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg animate-fade-in-up animate-delay-100">
+          <form className="bg-white p-8 rounded-xl shadow-lg animate-fade-in-up animate-delay-100">
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               <div>
-                <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="name">
+                <label className="block text-gray-700 mb-2" htmlFor="name">
                   Your Name
                 </label>
                 <input
                   type="text"
                   id="name"
-                  value={donorName}
-                  onChange={(e) => setDonorName(e.target.value)}
-                  className="w-full px-4 py-2 border dark:border-gray-700 dark:bg-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 
                            focus:ring-2 focus:ring-blue-200 transition-all duration-300"
                   placeholder="Enter your name"
                   required
                 />
               </div>
               <div>
-                <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="email">
+                <label className="block text-gray-700 mb-2" htmlFor="email">
                   Email Address
                 </label>
                 <input
                   type="email"
                   id="email"
-                  value={donorEmail}
-                  onChange={(e) => setDonorEmail(e.target.value)}
-                  className="w-full px-4 py-2 border dark:border-gray-700 dark:bg-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 
                            transition-colors"
                   placeholder="Enter your email"
                   required
@@ -204,40 +168,32 @@ export default function Donate() {
               </div>
             </div>
             <div className="mb-8">
-              <label className="block text-gray-700 dark:text-gray-300 mb-4 text-lg font-semibold">
+              <label className="block text-gray-700 mb-4 text-lg font-semibold">
                 Select Amount
               </label>
               <div className="grid grid-cols-3 gap-4 mb-6">
-                {["1000", "5000", "10000", "25000", "50000", "100000"].map((preset) => (
+                {["1000", "5000", "10000", "25000", "50000", "100000"].map((amount) => (
                   <button
-                    key={preset}
+                    key={amount}
                     type="button"
-                    onClick={() => setAmount(preset)}
-                    className={`py-3 px-4 border-2 border-blue-600 rounded-lg 
-                             transition-all duration-300 font-semibold transform hover:scale-105 hover:shadow-md
-                             focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 ${
-                               amount === preset
-                                 ? 'bg-blue-600 text-white'
-                                 : 'text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white'
-                             }`}
+                    className="py-3 px-4 border-2 border-blue-600 rounded-lg text-blue-600 
+                             hover:bg-blue-600 hover:text-white transition-all duration-300
+                             font-semibold transform hover:scale-105 hover:shadow-md
+                             focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
                   >
-                    Rs. {parseInt(preset).toLocaleString()}
+                    Rs. {parseInt(amount).toLocaleString()}
                   </button>
                 ))}
               </div>
               <input
                 type="number"
-                min="100"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-                className="w-full px-4 py-3 border-2 dark:border-gray-700 dark:bg-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-blue-500 
+                className="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-blue-500 
                          transition-all duration-300 hover:border-blue-400 text-lg"
                 placeholder="Enter custom amount"
               />
             </div>
             <div className="mb-8">
-              <label className="block text-gray-700 dark:text-gray-300 mb-4 text-lg font-semibold">
+              <label className="block text-gray-700 mb-4 text-lg font-semibold">
                 Payment Method
               </label>
               <div className="grid md:grid-cols-2 gap-4">
@@ -250,27 +206,25 @@ export default function Donate() {
                       type="radio"
                       name="payment"
                       id={method.name}
-                      checked={paymentMethod === method.name}
-                      onChange={() => setPaymentMethod(method.name)}
                       className="peer hidden"
                     />
                     <label
                       htmlFor={method.name}
-                      className="flex items-center p-4 border-2 dark:border-gray-700 rounded-lg cursor-pointer
+                      className="flex items-center p-4 border-2 rounded-lg cursor-pointer
                                hover:border-blue-500 transition-all duration-300
-                               peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/30
+                               peer-checked:border-blue-600 peer-checked:bg-blue-50
                                hover:shadow-md"
                     >
                       <span className="text-2xl mr-3 group-hover:scale-110 transition-transform">
                         {method.icon}
                       </span>
                       <div>
-                        <p className="font-semibold dark:text-white">{method.name}</p>
+                        <p className="font-semibold">{method.name}</p>
                         {method.accountNo && (
-                          <p className="text-sm text-gray-600 dark:text-gray-300">Account: {method.accountNo}</p>
+                          <p className="text-sm text-gray-600">Account: {method.accountNo}</p>
                         )}
                         {method.accountDetails && (
-                          <div className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                          <div className="text-sm text-gray-600 hidden group-hover:block animate-fade-in">
                             <p>IBAN: {method.accountDetails.iban}</p>
                             <p>Bank: {method.accountDetails.bank}</p>
                           </div>
@@ -297,7 +251,6 @@ export default function Donate() {
                           transition-transform origin-left duration-500"></div>
             </button>
           </form>
-          )}
         </div>
       </section>
 

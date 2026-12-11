@@ -1,23 +1,10 @@
 'use client'
 
-'use client'
-
 import Link from 'next/link'
 import Image from 'next/image'
-import { useState } from 'react'
 import { Facebook, Twitter, Instagram, Youtube, Mail, Phone, MapPin } from 'lucide-react'
 
 export default function Footer() {
-  const [email, setEmail] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email.trim()) return
-    setSubscribed(true)
-    setEmail('')
-  }
-
   return (
     <footer className="bg-gray-900 text-gray-300">
       {/* Main Footer */}
@@ -28,10 +15,9 @@ export default function Footer() {
             <div className="flex items-center space-x-3">
               <div className="relative w-32 h-12 bg-white rounded-lg">
                 <Image
-                  src="/The-Citizen-Foundation.png"
+                  src="https://www.tcf.org.pk/wp-content/uploads/2019/09/logo.svg"
                   alt="TCF Logo"
                   fill
-                  sizes="128px"
                   className="object-contain p-2"
                 />
               </div>
@@ -66,12 +52,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/programs" className="hover:text-blue-400 transition-colors">
+                <Link href="/programs/primary" className="hover:text-blue-400 transition-colors">
                   Academic Programs
                 </Link>
               </li>
               <li>
-                <Link href="/apply" className="hover:text-blue-400 transition-colors">
+                <Link href="/admissions/process" className="hover:text-blue-400 transition-colors">
                   Admission Process
                 </Link>
               </li>
@@ -113,17 +99,11 @@ export default function Footer() {
             <p className="text-sm mb-4">
               Subscribe to our newsletter for updates and news.
             </p>
-            <form onSubmit={handleSubscribe} className="space-y-3">
+            <form className="space-y-3">
               <input
                 type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value)
-                  if (subscribed) setSubscribed(false)
-                }}
                 placeholder="Enter your email"
-                required
-                className="w-full px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500 text-white"
+                className="w-full px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500"
               />
               <button
                 type="submit"
@@ -131,11 +111,6 @@ export default function Footer() {
               >
                 Subscribe
               </button>
-              {subscribed && (
-                <p className="text-xs text-green-400">
-                  Subscribed! You will receive campus updates.
-                </p>
-              )}
             </form>
           </div>
         </div>

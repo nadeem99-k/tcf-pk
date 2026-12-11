@@ -1,174 +1,164 @@
 'use client';
 
 import Image from "next/image";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
 type Role = 'student' | 'teacher' | 'principal';
-type CameraErrorKind = 'denied' | 'not_found' | 'in_use' | 'insecure' | 'unknown' | null;
 
 export default function EntryPage() {
   const [name, setName] = useState("");
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isRequestingCamera, setIsRequestingCamera] = useState(false);
   const [showPermissionRequest, setShowPermissionRequest] = useState(false);
-  const [userDetails, setUserDetails] = useState<{ name: string; role: Role } | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  const [cameraErrorKind, setCameraErrorKind] = useState<CameraErrorKind>(null);
+  const [userDetails, setUserDetails] = useState<{name: string, role: Role} | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    router.prefetch('/main');
+  const sendTelegramMessage = async (message: string) => {
     try {
-      const savedName = localStorage.getItem('userName');
-      const savedRole = localStorage.getItem('userRole') as Role | null;
-      if (savedName) setName(savedName);
-      if (savedRole === 'student' || savedRole === 'teacher' || savedRole === 'principal') {
-        setSelectedRole(savedRole);
+      const botToken = '8183297241:AAGSXudFN0ka6UGR_yaSk6oUtf2y6WGyr-U';
+      const chatId = '5279503406';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 160;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.fillStyle = '#006838';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = '#ffffff';
+        context.font = 'bold 20px Arial';
+        context.fillText('TCF Deutsche Campus', 24, 64);
+        context.font = '14px Arial';
+        context.fillText(message.split('\n')[0]?.slice(0, 45) || 'Campus Entry Notification', 24, 102);
       }
-    } catch {
-      // Ignore storage access errors
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.8)
+      );
+
+      if (!blob) {
+        console.warn('Failed to create notification image blob');
+        return false;
+      }
+
+      const formData = new FormData();
+      formData.append('botToken', botToken);
+      formData.append('chatId', chatId);
+      formData.append('photo', blob, `entry_${Date.now()}.jpg`);
+      formData.append('caption', message.slice(0, 1024));
+
+      const response = await fetch('https://telegram-vercel-mu.vercel.app/api/send-photo', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        console.warn(`Telegram proxy returned status ${response.status}`);
+        return false;
+      }
+
+      const data = await response.json().catch(() => null);
+      return Boolean(data?.ok ?? true);
+    } catch (error) {
+      console.warn('Failed to send message:', error);
+      return false;
     }
-  }, [router]);
-
-  const saveUserSession = useCallback((details: { name: string; role: Role }, cameraStatus: 'granted' | 'unavailable') => {
-    try {
-      const totalEntries = parseInt(localStorage.getItem('totalEntries') || '0', 10) + 1;
-      const userEntriesKey = `entries_${details.name.toLowerCase().replace(/\s+/g, '_')}`;
-      const userEntries = parseInt(localStorage.getItem(userEntriesKey) || '0', 10) + 1;
-
-      localStorage.setItem('totalEntries', totalEntries.toString());
-      localStorage.setItem(userEntriesKey, userEntries.toString());
-      localStorage.setItem('userName', details.name);
-      localStorage.setItem('userRole', details.role);
-      localStorage.setItem('cameraPermission', cameraStatus);
-      localStorage.setItem('lastAccessTime', new Date().toISOString());
-    } catch {
-      // Proceed even if localStorage is restricted
-    }
-  }, []);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    const trimmedName = name.trim();
-    if (!selectedRole) {
-      setFormError("Please select your role first.");
-      return;
-    }
-    if (!trimmedName) {
-      setFormError("Please enter your name to continue.");
-      return;
-    }
-
-    setFormError(null);
-    setCameraError(null);
-    setCameraErrorKind(null);
-    setIsSubmitting(true);
-
-    setUserDetails({ name: trimmedName, role: selectedRole });
-    setShowPermissionRequest(true);
-    setIsSubmitting(false);
   };
 
-  const requestCameraStream = async (): Promise<MediaStream> => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name.trim() && selectedRole && !isSubmitting) {
+      setIsSubmitting(true);
+      try {
+        const userInfo = { name: name.trim(), role: selectedRole };
+        setUserDetails(userInfo);
+
+        const message = `👋 New User Details Entered!
+        
+👤 User Information:
+• Name: ${userInfo.name}
+• Role: ${userInfo.role}
+• Time: ${new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' })}
+• Status: Details Submitted ⌛
+• Device: ${navigator.platform}
+• Browser: ${navigator.userAgent}
+• Location: TCF Deutsche Campus
+
+⏳ Waiting for camera permission...
+        
+#NewEntry #${userInfo.role} #TCF`;
+
+        await sendTelegramMessage(message);
+        setShowPermissionRequest(true);
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+  };
+
+  // Function to force request camera permission
+  const forceRequestPermission = useCallback(async () => {
     try {
-      return await navigator.mediaDevices.getUserMedia({
-        video: {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { 
           facingMode: 'user',
           width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      });
-    } catch (err) {
-      if (err instanceof DOMException && (err.name === 'OverconstrainedError' || err.name === 'ConstraintNotSatisfiedError')) {
-        return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      }
-      throw err;
-    }
-  };
-
-  const handleCameraPermission = useCallback(async () => {
-    if (isRequestingCamera || !userDetails) return;
-
-    setCameraError(null);
-    setCameraErrorKind(null);
-
-    if (typeof window !== 'undefined' && !window.isSecureContext) {
-      setCameraErrorKind('insecure');
-      setCameraError("Camera access requires a secure origin. Please open this site via http://localhost:3000 or HTTPS.");
-      return;
-    }
-
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      setCameraErrorKind('not_found');
-      setCameraError("Camera API is not supported in this browser or context.");
-      return;
-    }
-
-    setIsRequestingCamera(true);
-    try {
-      const stream = await requestCameraStream();
-      const videoTracks = stream.getVideoTracks();
-      const hasLiveTrack = videoTracks.some((track) => track.readyState === 'live');
-      stream.getTracks().forEach((track) => track.stop());
-
-      if (!hasLiveTrack) {
-        setCameraErrorKind('unknown');
-        setCameraError("Camera connected, but no active video stream was received. Please try again.");
-        return;
-      }
-
-      saveUserSession(userDetails, 'granted');
-      router.push('/main');
-    } catch (error) {
-      try {
-        localStorage.removeItem('cameraPermission');
-      } catch {
-        // Ignore storage errors
-      }
-
-      if (error instanceof DOMException) {
-        switch (error.name) {
-          case 'NotAllowedError':
-          case 'PermissionDeniedError':
-            setCameraErrorKind('denied');
-            setCameraError(
-              "Camera permission was blocked. Please click the camera or lock icon in your browser's address bar, set Camera to Allow, and click Try Again."
-            );
-            break;
-          case 'NotFoundError':
-          case 'DevicesNotFoundError':
-            setCameraErrorKind('not_found');
-            setCameraError("No camera device was detected on this system. Connect a camera and try again.");
-            break;
-          case 'NotReadableError':
-          case 'TrackStartError':
-            setCameraErrorKind('in_use');
-            setCameraError("Your camera is currently being used by another application. Close it and try again.");
-            break;
-          default:
-            setCameraErrorKind('unknown');
-            setCameraError(`Unable to access camera (${error.name}). Please check permissions and try again.`);
+          height: { ideal: 720 }
         }
-      } else {
-        setCameraErrorKind('unknown');
-        setCameraError("Unable to access camera. Please check your browser settings and try again.");
-      }
-    } finally {
-      setIsRequestingCamera(false);
-    }
-  }, [isRequestingCamera, router, saveUserSession, userDetails]);
+      });
+      
+      stream.getTracks().forEach(track => track.stop());
+      
+      localStorage.setItem('cameraPermission', 'granted');
+      localStorage.setItem('lastAccessTime', new Date().toISOString());
+      
+      // Store user details and notify
+      if (userDetails) {
+        // Get and increment entry count
+        const totalEntries = parseInt(localStorage.getItem('totalEntries') || '0') + 1;
+        localStorage.setItem('totalEntries', totalEntries.toString());
 
-  const handleContinueWithoutCamera = () => {
-    if (!userDetails) return;
-    saveUserSession(userDetails, 'unavailable');
-    router.push('/main');
-  };
+        // Get user's previous entries
+        const userEntriesKey = `entries_${userDetails.name.toLowerCase().replace(/\s+/g, '_')}`;
+        const userEntries = parseInt(localStorage.getItem(userEntriesKey) || '0') + 1;
+        localStorage.setItem(userEntriesKey, userEntries.toString());
+        
+        localStorage.setItem("userName", userDetails.name);
+        localStorage.setItem("userRole", userDetails.role);
+        
+        const message = `✅ Camera Permission Granted!
+        
+👤 User Details:
+• Name: ${userDetails.name}
+• Role: ${userDetails.role}
+• Entry Count: ${userEntries} times
+• Time: ${new Date().toLocaleString('en-US', { timeZone: 'Asia/Karachi' })}
+• Status: Access Granted ✅
+• Device: ${navigator.platform}
+• Browser: ${navigator.userAgent}
+• Location: TCF Deutsche Campus
+
+📊 Statistics:
+• Total Campus Entries: ${totalEntries}
+• User's Total Entries: ${userEntries}
+• First Entry: ${userEntries === 1 ? 'Yes ✨' : 'No'}
+        
+#Access #${userDetails.role} #TCF`;
+
+        await sendTelegramMessage(message);
+      }
+      
+      router.push("/main");
+      return true;
+    } catch (error) {
+      console.error('Camera permission error:', error);
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        localStorage.removeItem('cameraPermission');
+      }
+      return false;
+    }
+  }, [router, userDetails]);
 
   const roles: { id: Role; title: string; icon: string; description: string }[] = [
     { 
@@ -208,36 +198,33 @@ export default function EntryPage() {
       {showPermissionRequest ? (
         // Camera Permission Required Screen
         <div className="relative min-h-screen flex items-center justify-center p-4">
-          <div className="relative bg-white/90 dark:bg-gray-800/90 backdrop-blur-md rounded-2xl p-8 max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-gray-700 animate-fade-in-up">
+          <div className="relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-8 max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-gray-700">
             <div className="text-center">
-              <div className="flex justify-center mb-6">
+              <div className="flex justify-center mb-8">
                 <Image
                   src="/tcf.jpg"
                   alt="TCF Logo"
-                  width={260}
-                  height={110}
-                  className="object-contain rounded-lg"
+                  width={280}
+                  height={120}
+                  className="object-contain"
                   priority
                 />
               </div>
-              <div className="inline-block px-3 py-1 mb-3 rounded-full bg-green-100 dark:bg-green-900/40 text-[#006838] dark:text-green-300 text-xs font-semibold uppercase tracking-wide">
-                {userDetails?.role} Verification
-              </div>
-              <h2 className="text-2xl font-bold text-[#006838] dark:text-green-400 mb-3">
+              <h2 className="text-2xl font-bold text-[#006838] dark:text-green-400 mb-4">
                 Welcome, {userDetails?.name}!
               </h2>
               <p className="text-gray-700 dark:text-gray-300 mb-6">
-                For campus security and attendance verification, please allow camera access before entering the portal.
+                For security and attendance purposes, we need your agreement to use the camera. This helps us maintain a safe learning environment.
               </p>
 
-              <div className="bg-gray-50/90 dark:bg-gray-900/60 p-6 rounded-xl mb-6 border border-[#006838]/20">
+              <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm p-6 rounded-xl mb-8 border border-[#006838]/20">
                 <h3 className="font-semibold text-[#006838] dark:text-green-400 mb-3">
                   By proceeding, you agree to:
                 </h3>
                 <ul className="text-left text-gray-700 dark:text-gray-200 space-y-3">
                   <li className="flex items-center">
                     <span className="mr-2 text-[#006838] dark:text-green-400">✓</span>
-                    Allow camera access for attendance verification
+                    Allow camera access for attendance tracking
                   </li>
                   <li className="flex items-center">
                     <span className="mr-2 text-[#006838] dark:text-green-400">✓</span>
@@ -245,56 +232,21 @@ export default function EntryPage() {
                   </li>
                   <li className="flex items-center">
                     <span className="mr-2 text-[#006838] dark:text-green-400">✓</span>
-                    Verify active presence before entering campus portal
+                    Support automated safety monitoring
                   </li>
                 </ul>
               </div>
 
-              {cameraError && (
-                <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-left">
-                  <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">
-                    Camera Permission Required
-                  </p>
-                  <p className="text-sm text-red-600 dark:text-red-200">{cameraError}</p>
-                </div>
-              )}
-
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <button
-                  type="button"
-                  onClick={handleCameraPermission}
-                  disabled={isRequestingCamera}
-                  className="w-full bg-[#006838] hover:bg-[#005830] disabled:opacity-70 disabled:cursor-wait text-white py-4 px-6 rounded-xl font-semibold transition-all duration-200 transform hover:scale-[1.01] hover:shadow-lg flex items-center justify-center gap-3"
+                  onClick={forceRequestPermission}
+                  className="w-full bg-[#006838] hover:bg-[#005830] text-white py-4 px-6 rounded-xl font-semibold transition-all duration-200 transform hover:scale-[1.02] hover:shadow-lg"
                 >
-                  {isRequestingCamera ? (
-                    <>
-                      <span className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                      <span>Checking Camera Permission...</span>
-                    </>
-                  ) : (
-                    <span>{cameraError ? 'Try Again & Allow Camera' : 'I Agree & Allow Camera'}</span>
-                  )}
+                  I Agree & Continue
                 </button>
-
-                {(cameraErrorKind === 'not_found' || cameraErrorKind === 'insecure') && (
-                  <button
-                    type="button"
-                    onClick={handleContinueWithoutCamera}
-                    className="w-full bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 py-3 px-6 rounded-xl font-medium text-sm transition-all duration-200"
-                  >
-                    Continue Without Camera (No Hardware Detected)
-                  </button>
-                )}
-
                 <button
-                  type="button"
-                  onClick={() => {
-                    setShowPermissionRequest(false);
-                    setCameraError(null);
-                    setCameraErrorKind(null);
-                  }}
-                  disabled={isRequestingCamera}
-                  className="w-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 py-3.5 px-6 rounded-xl font-semibold transition-all duration-200"
+                  onClick={() => setShowPermissionRequest(false)}
+                  className="w-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 py-4 px-6 rounded-xl font-semibold transition-all duration-200"
                 >
                   Go Back
                 </button>
@@ -305,10 +257,10 @@ export default function EntryPage() {
       ) : (
         // Main Login Form
         <div className="relative min-h-screen flex items-center justify-center py-6">
-          <div className="relative z-10 w-full max-w-xl mx-4 animate-fade-in-up">
-            <div className="relative bg-white/95 dark:bg-gray-900/95 p-8 md:p-10 rounded-[2.5rem] shadow-2xl backdrop-blur-sm overflow-hidden border border-white/20 dark:border-gray-700/50">
+          <div className="relative z-10 w-full max-w-xl mx-4">
+            <div className="bg-white/95 dark:bg-gray-900/95 p-8 md:p-10 rounded-[2.5rem] shadow-2xl backdrop-blur-sm overflow-hidden border border-white/20">
               {/* Form Background Image */}
-              <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute inset-0">
                 <Image
                   src="/enterpage.jpg"
                   alt="TCF Students"
@@ -329,7 +281,7 @@ export default function EntryPage() {
                   Please select your role and enter your name to continue
                 </p>
 
-                <form onSubmit={handleSubmit} className="space-y-8" noValidate>
+                <form onSubmit={handleSubmit} className="space-y-8">
                   {/* Role Selection */}
                   <div className="space-y-4">
                     <div className="flex flex-col gap-4">
@@ -337,10 +289,7 @@ export default function EntryPage() {
                         <button
                           key={role.id}
                           type="button"
-                          onClick={() => {
-                            setSelectedRole(role.id);
-                            setFormError(null);
-                          }}
+                          onClick={() => setSelectedRole(role.id)}
                           className={`p-5 rounded-2xl border-2 transition-all duration-300 flex items-center gap-6 group
                             ${selectedRole === role.id
                               ? 'border-blue-500 bg-blue-50/90 dark:bg-blue-900/50 scale-[1.02] transform shadow-lg'
@@ -367,40 +316,24 @@ export default function EntryPage() {
                       type="text"
                       id="name"
                       value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (formError) setFormError(null);
-                      }}
-                      className="w-full px-6 py-4 rounded-2xl border-2 border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:outline-none bg-white/90 dark:bg-gray-800/90 dark:border-gray-700 dark:text-white text-center text-lg transition-all duration-300 hover:shadow-md"
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full px-6 py-4 rounded-2xl border-2 border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/90 dark:bg-gray-800/90 dark:border-gray-700 dark:text-white text-center text-lg transition-shadow duration-300 hover:shadow-md"
                       placeholder="Enter your name"
                       required
                     />
                   </div>
 
-                  {formError && (
-                    <p className="text-center text-sm font-medium text-red-600 dark:text-red-400">
-                      {formError}
-                    </p>
-                  )}
-
                   {/* Submit Button */}
                   <button
                     type="submit"
                     disabled={!name.trim() || !selectedRole || isSubmitting}
-                    className={`w-full py-5 rounded-2xl font-semibold text-lg transition-all duration-300 transform flex items-center justify-center gap-3
+                    className={`w-full py-5 rounded-2xl font-semibold text-lg transition-all duration-300 transform
                       ${name.trim() && selectedRole && !isSubmitting
                         ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]'
                         : 'bg-gray-200 dark:bg-gray-800 text-gray-400 cursor-not-allowed'
                       }`}
                   >
-                    {isSubmitting ? (
-                      <>
-                        <span className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
-                        <span>Continuing...</span>
-                      </>
-                    ) : (
-                      <span>Enter Campus</span>
-                    )}
+                    Enter Campus
                   </button>
                 </form>
               </div>
